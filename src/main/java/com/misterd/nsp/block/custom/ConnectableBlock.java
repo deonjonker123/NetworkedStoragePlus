@@ -1,12 +1,16 @@
 package com.misterd.nsp.block.custom;
 
 import com.google.common.collect.ImmutableMap;
+import com.misterd.nsp.network.NetworkManager;
+import com.misterd.nsp.network.NetworkPlacement;
 import com.misterd.nsp.util.ShapeUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -68,18 +73,32 @@ public abstract class ConnectableBlock extends Block implements NetworkNode {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = placementState(context);
         for (Direction direction : Direction.values()) {
             BlockState neighbor = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
-            state = state.setValue(CONNECTIONS.get(direction), canLink(state, neighbor, direction));
+            state = state.setValue(CONNECTIONS.get(direction), NetworkNode.linked(state, neighbor, direction));
         }
-        return state;
+        return NetworkPlacement.check(context, state);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        return state.setValue(CONNECTIONS.get(direction), canLink(state, neighborState, direction));
+        return state.setValue(CONNECTIONS.get(direction), NetworkNode.linked(state, neighborState, direction));
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(state.getBlock())) {
+            NetworkManager.nodeChanged(level, pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        NetworkManager.nodeChanged(level, pos);
     }
 
     @Override
@@ -98,9 +117,5 @@ public abstract class ConnectableBlock extends Block implements NetworkNode {
             mirrored = mirrored.setValue(CONNECTIONS.get(mirror.mirror(direction)), state.getValue(CONNECTIONS.get(direction)));
         }
         return mirrored;
-    }
-
-    private boolean canLink(BlockState state, BlockState neighbor, Direction direction) {
-        return connectsTo(state, direction) && neighbor.getBlock() instanceof NetworkNode node && node.connectsTo(neighbor, direction.getOpposite());
     }
 }

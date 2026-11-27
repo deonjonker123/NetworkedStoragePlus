@@ -31,7 +31,7 @@ public class NSPConfiguredFeatures {
                         BlockStateProvider.simple(NSPBlocks.NEXIUM_BLOCK.get()),
                         BlockStateProvider.simple(NSPBlocks.BUDDING_NEXIUM.get()),
                         BlockStateProvider.simple(Blocks.TUFF),
-                        BlockStateProvider.simple(Blocks.BASALT),
+                        BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
                         List.of(
                                 NSPBlocks.SMALL_NEXIUM_BUD.get().defaultBlockState(),
                                 NSPBlocks.MEDIUM_NEXIUM_BUD.get().defaultBlockState(),

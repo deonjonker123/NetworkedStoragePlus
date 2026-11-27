@@ -46,7 +46,12 @@ public class NSPBlocks {
             id -> new ExporterBlock(part(id, 1.5F)));
 
     public static final DeferredBlock<Block> NEXIUM_ALLOY_BLOCK = registerBlock("nexium_alloy_block",
-            id -> new Block(part(id, 3.0F)));
+            id -> new Block(BlockBehaviour.Properties.of()
+                    .setId(key(id))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(5F, 6F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
 
     public static final DeferredBlock<AmethystBlock> NEXIUM_BLOCK = registerBlock("nexium_block",
             id -> new AmethystBlock(crystal(id)));
@@ -78,7 +83,8 @@ public class NSPBlocks {
                 .mapColor(MapColor.COLOR_GRAY)
                 .strength(3F, 6F)
                 .requiresCorrectToolForDrops()
-                .sound(SoundType.METAL);
+                .sound(SoundType.METAL)
+                .pushReaction(PushReaction.BLOCK);
     }
 
     private static BlockBehaviour.Properties part(Identifier id, float strength) {
@@ -87,7 +93,8 @@ public class NSPBlocks {
                 .mapColor(MapColor.COLOR_GRAY)
                 .noOcclusion()
                 .strength(strength)
-                .sound(SoundType.METAL);
+                .sound(SoundType.METAL)
+                .pushReaction(PushReaction.BLOCK);
     }
 
     private static BlockBehaviour.Properties crystal(Identifier id) {

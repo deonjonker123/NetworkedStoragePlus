@@ -1,0 +1,21 @@
+package com.misterd.nsp.gui;
+
+import com.misterd.nsp.NetworkedStoragePlus;
+import com.misterd.nsp.gui.custom.ControllerMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class NSPMenuTypes {
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, NetworkedStoragePlus.MODID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ControllerMenu>> CONTROLLER_MENU = MENUS.register("controller_menu",
+            () -> IMenuTypeExtension.create(ControllerMenu::new));
+
+    public static void register(IEventBus eventBus) {
+        MENUS.register(eventBus);
+    }
+}

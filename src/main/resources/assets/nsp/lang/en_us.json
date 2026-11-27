@@ -34,5 +34,21 @@
   "item.nsp.fluid_disk_4k": "4K Fluid Disk",
   "item.nsp.fluid_disk_16k": "16K Fluid Disk",
   "item.nsp.fluid_disk_64k": "64K Fluid Disk",
-  "item.nsp.speed_upgrade": "Speed Upgrade"
+  "item.nsp.speed_upgrade": "Speed Upgrade",
+
+  "message.nsp.network.limit": "Network limit reached (%s blocks)",
+  "message.nsp.network.controller": "Network already has a controller",
+
+  "gui.nsp.controller.status": "Status",
+  "gui.nsp.controller.online": "Online",
+  "gui.nsp.controller.over_limit": "Over block limit",
+  "gui.nsp.controller.multiple_controllers": "Multiple controllers",
+  "gui.nsp.controller.blocks": "Blocks",
+  "gui.nsp.controller.cable": "Cables",
+  "gui.nsp.controller.connector": "Connectors",
+  "gui.nsp.controller.importer": "Importers",
+  "gui.nsp.controller.exporter": "Exporters",
+  "gui.nsp.controller.drive": "Drives",
+  "gui.nsp.controller.terminal": "Terminals",
+  "gui.nsp.controller.usage": "%s%% of limit"
 }
