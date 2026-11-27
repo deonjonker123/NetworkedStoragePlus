@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "G": "minecraft:gold_ingot",
+    "L": "nsp:logic_chip",
+    "P": "nsp:storage_chip_1k"
+  },
+  "pattern": [
+    "APA",
+    "PLP",
+    "AGA"
+  ],
+  "result": {
+    "id": "nsp:storage_chip_4k"
+  }
+}

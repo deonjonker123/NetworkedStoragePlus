@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "C": "nsp:network_casing",
+    "D": "minecraft:diamond",
+    "L": "nsp:logic_chip"
+  },
+  "pattern": [
+    "ADA",
+    "LCL",
+    "ALA"
+  ],
+  "result": {
+    "id": "nsp:controller"
+  }
+}

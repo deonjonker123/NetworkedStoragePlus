@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:connector",
+    "minecraft:dropper"
+  ],
+  "result": {
+    "id": "nsp:exporter"
+  }
+}

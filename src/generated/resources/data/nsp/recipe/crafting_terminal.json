@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:terminal",
+    "minecraft:crafting_table",
+    "nsp:logic_chip"
+  ],
+  "result": {
+    "id": "nsp:crafting_terminal"
+  }
+}

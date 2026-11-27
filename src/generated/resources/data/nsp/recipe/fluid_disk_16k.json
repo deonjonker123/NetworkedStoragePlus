@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:disk_housing",
+    "nsp:storage_chip_16k",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "id": "nsp:fluid_disk_16k"
+  }
+}

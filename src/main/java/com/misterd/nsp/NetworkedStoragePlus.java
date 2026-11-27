@@ -1,5 +1,8 @@
 package com.misterd.nsp;
 
+import com.misterd.nsp.block.NSPBlocks;
+import com.misterd.nsp.item.NSPCreativeTab;
+import com.misterd.nsp.item.NSPItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -13,6 +16,9 @@ public class NetworkedStoragePlus {
 
     public NetworkedStoragePlus(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.register(this);
+        NSPItems.register(modEventBus);
+        NSPBlocks.register(modEventBus);
+        NSPCreativeTab.register(modEventBus);
     }
 
     @SubscribeEvent

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "K": "nsp:cable",
+    "L": "nsp:logic_chip"
+  },
+  "pattern": [
+    " A ",
+    "ALA",
+    " K "
+  ],
+  "result": {
+    "id": "nsp:connector"
+  }
+}

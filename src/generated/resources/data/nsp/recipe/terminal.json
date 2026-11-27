@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "C": "nsp:network_casing",
+    "G": "#c:glass_panes",
+    "L": "nsp:logic_chip"
+  },
+  "pattern": [
+    "GGG",
+    "LCL",
+    "AAA"
+  ],
+  "result": {
+    "id": "nsp:terminal"
+  }
+}

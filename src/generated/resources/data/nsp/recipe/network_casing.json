@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "IAI",
+    "ARA",
+    "IAI"
+  ],
+  "result": {
+    "count": 2,
+    "id": "nsp:network_casing"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_network_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nsp:network_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "nsp:controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_network_casing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nsp:controller"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:disk_housing",
+    "nsp:storage_chip_64k"
+  ],
+  "result": {
+    "id": "nsp:item_disk_64k"
+  }
+}

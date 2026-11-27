@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "K": "minecraft:dried_kelp"
+  },
+  "pattern": [
+    "KKK",
+    "AAA",
+    "KKK"
+  ],
+  "result": {
+    "count": 12,
+    "id": "nsp:cable"
+  }
+}

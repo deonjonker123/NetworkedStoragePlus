@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "nsp:block/crafting_terminal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "nsp:block/crafting_terminal"
+    },
+    "facing=south": {
+      "model": "nsp:block/crafting_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nsp:block/crafting_terminal",
+      "y": 270
+    }
+  }
+}

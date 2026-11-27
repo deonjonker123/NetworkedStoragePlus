@@ -1,0 +1,19 @@
+{
+  "values": [
+    "nsp:controller",
+    "nsp:terminal",
+    "nsp:crafting_terminal",
+    "nsp:drive",
+    "nsp:cable",
+    "nsp:connector",
+    "nsp:importer",
+    "nsp:exporter",
+    "nsp:nexium_block",
+    "nsp:nexium_alloy_block",
+    "nsp:budding_nexium",
+    "nsp:small_nexium_bud",
+    "nsp:medium_nexium_bud",
+    "nsp:large_nexium_bud",
+    "nsp:nexium_cluster"
+  ]
+}

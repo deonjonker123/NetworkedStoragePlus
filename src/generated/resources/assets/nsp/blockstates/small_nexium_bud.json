@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "nsp:block/small_nexium_bud",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "nsp:block/small_nexium_bud",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "nsp:block/small_nexium_bud",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "nsp:block/small_nexium_bud",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "nsp:block/small_nexium_bud"
+    },
+    "facing=west": {
+      "model": "nsp:block/small_nexium_bud",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
