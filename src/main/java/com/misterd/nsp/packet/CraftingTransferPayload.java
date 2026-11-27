@@ -1,0 +1,26 @@
+package com.misterd.nsp.packet;
+
+import com.misterd.nsp.NetworkedStoragePlus;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+
+public record CraftingTransferPayload(int containerId, List<List<ItemStack>> inputs, boolean max) implements CustomPacketPayload {
+    public static final Type<CraftingTransferPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "crafting_transfer"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, CraftingTransferPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, CraftingTransferPayload::containerId,
+            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), CraftingTransferPayload::inputs,
+            ByteBufCodecs.BOOL, CraftingTransferPayload::max,
+            CraftingTransferPayload::new);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

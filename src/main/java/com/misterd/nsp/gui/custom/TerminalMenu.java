@@ -16,8 +16,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -37,11 +39,12 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int INV_X = 8;
     public static final int DEFAULT_INV_Y = 173;
     public static final int HOTBAR_OFFSET = 59;
-    private static final int SLOT_SIZE = 18;
-    private static final int PLAYER_SLOTS = 36;
+    protected static final int SLOT_SIZE = 18;
+    protected static final int PLAYER_SLOTS = 36;
     private static final int SYNC_INTERVAL = 5;
+    private static final int INVENTORY_OFFSET = 7;
 
-    private final Player player;
+    protected final Player player;
     private final BlockPos pos;
     private final ContainerLevelAccess access;
     private final Map<GridKey, Long> contents = new LinkedHashMap<>();
@@ -54,7 +57,11 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     public TerminalMenu(int containerId, Inventory inventory, BlockPos pos) {
-        super(NSPMenuTypes.TERMINAL_MENU.get(), containerId);
+        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, pos);
+    }
+
+    protected TerminalMenu(MenuType<?> type, int containerId, Inventory inventory, BlockPos pos) {
+        super(type, containerId);
         this.player = inventory.player;
         this.pos = pos.immutable();
         this.access = ContainerLevelAccess.create(player.level(), this.pos);
@@ -68,7 +75,16 @@ public class TerminalMenu extends AbstractContainerMenu {
         }
     }
 
-    public void setLayout(int invY) {
+    protected int inventoryOffset() {
+        return INVENTORY_OFFSET;
+    }
+
+    protected boolean isValidBlock(Block block) {
+        return block instanceof TerminalBlock;
+    }
+
+    public void setLayout(int sectionY) {
+        int invY = sectionY + inventoryOffset();
         for (int i = 0; i < PLAYER_SLOTS; i++) {
             Slot slot = slots.get(i);
             slot.y = i < 27 ? invY + (i / 9) * SLOT_SIZE : invY + HOTBAR_OFFSET;
@@ -97,7 +113,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         revision++;
     }
 
-    private @Nullable Network network() {
+    protected @Nullable Network network() {
         if (!(player.level() instanceof ServerLevel level)) {
             return null;
         }
@@ -297,6 +313,6 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return access.evaluate((level, p) -> level.getBlockState(p).getBlock() instanceof TerminalBlock && player.isWithinBlockInteractionRange(p, 4.0), true);
+        return access.evaluate((level, p) -> isValidBlock(level.getBlockState(p).getBlock()) && player.isWithinBlockInteractionRange(p, 4.0), true);
     }
 }

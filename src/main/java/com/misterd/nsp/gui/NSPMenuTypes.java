@@ -2,6 +2,7 @@ package com.misterd.nsp.gui;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.gui.custom.ControllerMenu;
+import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.DriveMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,8 @@ public class NSPMenuTypes {
             () -> IMenuTypeExtension.create(DriveMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal_menu",
             () -> IMenuTypeExtension.create(TerminalMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<CraftingTerminalMenu>> CRAFTING_TERMINAL_MENU = MENUS.register("crafting_terminal_menu",
+            () -> IMenuTypeExtension.create(CraftingTerminalMenu::new));
 
 
     public static void register(IEventBus eventBus) {

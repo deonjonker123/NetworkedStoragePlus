@@ -71,6 +71,8 @@
   "gui.nsp.terminal.size.max": "Size: Max",
   "gui.nsp.terminal.autofocus.on": "Search: Focus on open",
   "gui.nsp.terminal.autofocus.off": "Search: Click to focus",
+  "gui.nsp.crafting_terminal.clear_to_network": "Move grid to network",
+  "gui.nsp.crafting_terminal.clear_to_inventory": "Move grid to inventory",
 
   "tooltip.nsp.disk.items": "%s of %s Items Used",
   "tooltip.nsp.disk.fluids": "%s of %s Buckets Used",

@@ -9,7 +9,6 @@ import com.misterd.nsp.terminal.GridKey;
 import com.misterd.nsp.terminal.TerminalAction;
 import com.misterd.nsp.util.CountFormat;
 import com.misterd.nsp.util.SortDirection;
-import com.misterd.nsp.util.TerminalSort;
 import com.misterd.nsp.util.TerminalView;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -39,9 +38,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
+public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScreen<T> {
+    protected static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/terminal_gui.png");
-    private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 183;
     private static final int TOP_HEIGHT = 22;
     private static final int BOTTOM_V = 166;
@@ -87,7 +86,6 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private static final int VIEW_V = 53;
     private static final int DIRECTION_V = 71;
     private static final int SIZE_V = 89;
-    private static final int INV_GAP = 7;
     private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int COUNT_COLOR = 0xFFFFFFFF;
     private static final int FOCUS_U = 101;
@@ -104,17 +102,44 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private boolean dirty = true;
     private boolean draggingScrollbar;
 
-    public TerminalScreen(TerminalMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, GUI_WIDTH, TOP_HEIGHT + MIN_ROWS * SLOT_SIZE + BOTTOM_HEIGHT);
+    public TerminalScreen(T menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, GUI_WIDTH, TOP_HEIGHT);
+    }
+
+    protected Identifier texture() {
+        return TEXTURE;
+    }
+
+    protected int bottomV() {
+        return BOTTOM_V;
+    }
+
+    protected int bottomHeight() {
+        return BOTTOM_HEIGHT;
+    }
+
+    protected int sectionY() {
+        return GRID_Y + rows * SLOT_SIZE;
+    }
+
+    protected void extractSection(GuiGraphicsExtractor graphics, int left, int top) {
+    }
+
+    protected boolean clickSection(double x, double y, int mouseButton) {
+        return false;
+    }
+
+    protected @Nullable List<Component> sectionTooltip(double x, double y) {
+        return null;
     }
 
     @Override
     protected void init() {
-        int fit = (height - TITLE_BAR_HEIGHT - TOP_HEIGHT - BOTTOM_HEIGHT - SCREEN_MARGIN * 2) / SLOT_SIZE;
+        int fit = (height - TITLE_BAR_HEIGHT - TOP_HEIGHT - bottomHeight() - SCREEN_MARGIN * 2) / SLOT_SIZE;
         rows = Math.max(MIN_ROWS, Math.min(NSPClientConfig.TERMINAL_SIZE.get().rows(), fit));
         imageWidth = GUI_WIDTH;
-        imageHeight = TOP_HEIGHT + rows * SLOT_SIZE + BOTTOM_HEIGHT;
-        menu.setLayout(GRID_Y + rows * SLOT_SIZE + INV_GAP);
+        imageHeight = TOP_HEIGHT + rows * SLOT_SIZE + bottomHeight();
+        menu.setLayout(sectionY());
         super.init();
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
         searchBox = new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("gui.nsp.terminal.search"));
@@ -195,12 +220,13 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         rebuildIfNeeded();
+        Identifier texture = texture();
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
         for (int row = 0; row < rows; row++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + TOP_HEIGHT + row * SLOT_SIZE, 0, TOP_HEIGHT, imageWidth, SLOT_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos + TOP_HEIGHT + row * SLOT_SIZE, 0, TOP_HEIGHT, imageWidth, SLOT_SIZE, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + TOP_HEIGHT + rows * SLOT_SIZE, 0, BOTTOM_V, imageWidth, BOTTOM_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos + sectionY(), 0, bottomV(), imageWidth, bottomHeight(), 256, 256);
         for (int row = 0; row < rows; row++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
         }
@@ -212,6 +238,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             int[] uv = buttonUv(i);
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, panelX + BUTTON_X, panelY + BUTTON_Y + i * (BUTTON_SIZE + BUTTON_GAP), uv[0], uv[1], BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         }
+        extractSection(graphics, leftPos, topPos + sectionY());
         extractEntries(graphics, mouseX, mouseY);
     }
 
@@ -259,6 +286,11 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(buttonKey(button))), mouseX, mouseY);
             return;
         }
+        List<Component> section = sectionTooltip(mouseX - leftPos, mouseY - topPos - sectionY());
+        if (section != null) {
+            graphics.setComponentTooltipForNextFrame(font, section, mouseX, mouseY);
+            return;
+        }
         GridEntry entry = entryAt(slotAt(mouseX, mouseY));
         if (entry == null || !menu.getCarried().isEmpty()) {
             return;
@@ -282,6 +314,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (button >= 0 && event.button() == 0) {
             cycle(button);
             playClick();
+            return true;
+        }
+        if (clickSection(mouseX - leftPos, mouseY - topPos - sectionY(), event.button())) {
             return true;
         }
         if (event.button() == 0 && isOverTrack(mouseX, mouseY) && hiddenRows() > 0) {
@@ -391,7 +426,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         };
     }
 
-    private void playClick() {
+    protected void playClick() {
         if (minecraft != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }

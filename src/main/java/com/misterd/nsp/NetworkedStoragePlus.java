@@ -6,9 +6,7 @@ import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.config.NSPClientConfig;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.gui.NSPMenuTypes;
-import com.misterd.nsp.gui.custom.ControllerScreen;
-import com.misterd.nsp.gui.custom.DriveScreen;
-import com.misterd.nsp.gui.custom.TerminalScreen;
+import com.misterd.nsp.gui.custom.*;
 import com.misterd.nsp.item.NSPCreativeTab;
 import com.misterd.nsp.item.NSPItems;
 import net.neoforged.api.distmarker.Dist;
@@ -41,7 +39,8 @@ public class NetworkedStoragePlus {
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(NSPMenuTypes.CONTROLLER_MENU.get(), ControllerScreen::new);
             event.register(NSPMenuTypes.DRIVE_MENU.get(), DriveScreen::new);
-            event.register(NSPMenuTypes.TERMINAL_MENU.get(), TerminalScreen::new);
+            event.register(NSPMenuTypes.TERMINAL_MENU.get(), TerminalScreen<TerminalMenu>::new);
+            event.register(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), CraftingTerminalScreen::new);
         }
     }
 }
