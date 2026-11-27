@@ -29,6 +29,7 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     private static final int TITLE_TEXT_Y = 6;
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
+    private static final int EDIT_BOX_COLOR = 0xFFFFFFFF;
     private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int FILL_X = 9;
     private static final int FILL_Y = 27;
@@ -44,7 +45,7 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     private static final int INCREASE_X = 154;
     private static final int INCREASE_U = 36;
     private static final int BOX_X = 116;
-    private static final int BOX_Y = 43;
+    private static final int BOX_Y = 44;
     private static final int BOX_WIDTH = 34;
     private static final int BOX_HEIGHT = 10;
 
@@ -64,8 +65,9 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
         priorityBox = new EditBox(font, leftPos + BOX_X, topPos + BOX_Y, BOX_WIDTH, BOX_HEIGHT, Component.translatable("gui.nsp.drive.priority"));
         priorityBox.setBordered(false);
+        priorityBox.setTextShadow(false);
         priorityBox.setMaxLength(4);
-        priorityBox.setTextColor(LABEL_COLOR);
+        priorityBox.setTextColor(EDIT_BOX_COLOR);
         priorityBox.setFilter(text -> text.matches("-?\\d{0,3}"));
         priorityBox.setResponder(this::onPriorityTyped);
         addRenderableWidget(priorityBox);

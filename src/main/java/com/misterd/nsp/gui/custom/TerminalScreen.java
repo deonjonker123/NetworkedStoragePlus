@@ -1,0 +1,450 @@
+package com.misterd.nsp.gui.custom;
+
+import com.misterd.nsp.NetworkedStoragePlus;
+import com.misterd.nsp.compat.jei.JeiSearch;
+import com.misterd.nsp.config.NSPClientConfig;
+import com.misterd.nsp.packet.TerminalActionPayload;
+import com.misterd.nsp.terminal.GridEntry;
+import com.misterd.nsp.terminal.GridKey;
+import com.misterd.nsp.terminal.TerminalAction;
+import com.misterd.nsp.util.CountFormat;
+import com.misterd.nsp.util.SortDirection;
+import com.misterd.nsp.util.TerminalSort;
+import com.misterd.nsp.util.TerminalView;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/terminal_gui.png");
+    private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
+    private static final int GUI_WIDTH = 183;
+    private static final int TOP_HEIGHT = 22;
+    private static final int BOTTOM_V = 166;
+    private static final int BOTTOM_HEIGHT = 90;
+    private static final int SLOT_SIZE = 18;
+    private static final int COLUMNS = 9;
+    private static final int MIN_ROWS = 3;
+    private static final int SCREEN_MARGIN = 4;
+    private static final int TITLE_BAR_WIDTH = 145;
+    private static final int TITLE_BAR_HEIGHT = 17;
+    private static final int TITLE_TEXT_Y = 6;
+    private static final int TITLE_COLOR = 0xFF404040;
+    private static final int SEARCH_X = 8;
+    private static final int SEARCH_Y = 8;
+    private static final int SEARCH_WIDTH = 167;
+    private static final int SEARCH_HEIGHT = 8;
+    private static final int SEARCH_COLOR = 0xFFFFFFFF;
+    private static final int GRID_X = 8;
+    private static final int GRID_Y = 22;
+    private static final int ROW_U = 0;
+    private static final int ROW_V = 17;
+    private static final int ROW_WIDTH = 162;
+    private static final int TRACK_X = 171;
+    private static final int TRACK_Y = 21;
+    private static final int TRACK_WIDTH = 7;
+    private static final int HANDLE_X = 172;
+    private static final int HANDLE_Y = 23;
+    private static final int HANDLE_U = 54;
+    private static final int HANDLE_V = 35;
+    private static final int HANDLE_WIDTH = 5;
+    private static final int HANDLE_HEIGHT = 8;
+    private static final int PANEL_U = 0;
+    private static final int PANEL_V = 143;
+    private static final int PANEL_WIDTH = 29;
+    private static final int PANEL_HEIGHT = 112;
+    private static final int BUTTON_COUNT = 5;
+    private static final int PANEL_Y = 3;
+    private static final int BUTTON_X = 6;
+    private static final int BUTTON_Y = 6;
+    private static final int BUTTON_SIZE = 18;
+    private static final int BUTTON_GAP = 2;
+    private static final int SORT_V = 35;
+    private static final int VIEW_V = 53;
+    private static final int DIRECTION_V = 71;
+    private static final int SIZE_V = 89;
+    private static final int INV_GAP = 7;
+    private static final int HOVER_COLOR = 0x80FFFFFF;
+    private static final int COUNT_COLOR = 0xFFFFFFFF;
+    private static final int FOCUS_U = 101;
+    private static final int FOCUS_ON_V = 35;
+    private static final int FOCUS_OFF_V = 53;
+
+    private final Map<GridKey, String> names = new HashMap<>();
+    private EditBox searchBox;
+    private String search = "";
+    private List<GridEntry> visible = List.of();
+    private int rows = MIN_ROWS;
+    private int scrollRow;
+    private int builtRevision = -1;
+    private boolean dirty = true;
+    private boolean draggingScrollbar;
+
+    public TerminalScreen(TerminalMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, GUI_WIDTH, TOP_HEIGHT + MIN_ROWS * SLOT_SIZE + BOTTOM_HEIGHT);
+    }
+
+    @Override
+    protected void init() {
+        int fit = (height - TITLE_BAR_HEIGHT - TOP_HEIGHT - BOTTOM_HEIGHT - SCREEN_MARGIN * 2) / SLOT_SIZE;
+        rows = Math.max(MIN_ROWS, Math.min(NSPClientConfig.TERMINAL_SIZE.get().rows(), fit));
+        imageWidth = GUI_WIDTH;
+        imageHeight = TOP_HEIGHT + rows * SLOT_SIZE + BOTTOM_HEIGHT;
+        menu.setLayout(GRID_Y + rows * SLOT_SIZE + INV_GAP);
+        super.init();
+        this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
+        searchBox = new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("gui.nsp.terminal.search"));
+        searchBox.setBordered(false);
+        searchBox.setMaxLength(64);
+        searchBox.setTextColor(SEARCH_COLOR);
+        searchBox.setValue(search);
+        searchBox.setResponder(this::onSearchChanged);
+        addRenderableWidget(searchBox);
+        if (NSPClientConfig.TERMINAL_AUTOFOCUS.get()) {
+            setInitialFocus(searchBox);
+        }
+        dirty = true;
+    }
+
+    public List<Rect2i> getExtraAreas() {
+        return List.of(new Rect2i(leftPos - PANEL_WIDTH, topPos + PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT));
+    }
+
+    private void onSearchChanged(String text) {
+        search = text;
+        scrollRow = 0;
+        dirty = true;
+        if (ModList.get().isLoaded("jei")) {
+            JeiSearch.setText(text);
+        }
+    }
+
+    private void rebuildIfNeeded() {
+        if (!dirty && builtRevision == menu.revision()) {
+            return;
+        }
+        TerminalView view = NSPClientConfig.TERMINAL_VIEW.get();
+        String query = search.trim().toLowerCase(Locale.ROOT);
+        boolean modSearch = query.startsWith("@");
+        String term = modSearch ? query.substring(1) : query;
+        List<GridEntry> list = new ArrayList<>();
+        for (Map.Entry<GridKey, Long> entry : menu.contents().entrySet()) {
+            GridKey key = entry.getKey();
+            if (view == TerminalView.ITEMS && key instanceof GridKey.FluidKey) {
+                continue;
+            }
+            if (view == TerminalView.FLUIDS && key instanceof GridKey.ItemKey) {
+                continue;
+            }
+            if (!term.isEmpty()) {
+                String haystack = modSearch ? key.mod() : nameOf(key).toLowerCase(Locale.ROOT);
+                if (!haystack.contains(term)) {
+                    continue;
+                }
+            }
+            list.add(new GridEntry(key, entry.getValue()));
+        }
+        Comparator<GridEntry> comparator = switch (NSPClientConfig.TERMINAL_SORT.get()) {
+            case COUNT -> Comparator.comparingLong(GridEntry::amount);
+            case NAME -> Comparator.comparing((GridEntry entry) -> nameOf(entry.key()), String.CASE_INSENSITIVE_ORDER);
+            case MOD -> Comparator.comparing((GridEntry entry) -> entry.key().mod()).thenComparing(entry -> nameOf(entry.key()), String.CASE_INSENSITIVE_ORDER);
+        };
+        if (NSPClientConfig.TERMINAL_DIRECTION.get() == SortDirection.DESCENDING) {
+            comparator = comparator.reversed();
+        }
+        list.sort(comparator);
+        visible = list;
+        builtRevision = menu.revision();
+        dirty = false;
+        scrollRow = Mth.clamp(scrollRow, 0, hiddenRows());
+    }
+
+    private String nameOf(GridKey key) {
+        return names.computeIfAbsent(key, GridKey::name);
+    }
+
+    private int hiddenRows() {
+        return Math.max(0, (visible.size() + COLUMNS - 1) / COLUMNS - rows);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        rebuildIfNeeded();
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
+        for (int row = 0; row < rows; row++) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + TOP_HEIGHT + row * SLOT_SIZE, 0, TOP_HEIGHT, imageWidth, SLOT_SIZE, 256, 256);
+        }
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + TOP_HEIGHT + rows * SLOT_SIZE, 0, BOTTOM_V, imageWidth, BOTTOM_HEIGHT, 256, 256);
+        for (int row = 0; row < rows; row++) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
+        }
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + HANDLE_X, topPos + handleY(), HANDLE_U, HANDLE_V, HANDLE_WIDTH, HANDLE_HEIGHT, 256, 256);
+        int panelX = leftPos - PANEL_WIDTH;
+        int panelY = topPos + PANEL_Y;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, panelX, panelY, PANEL_U, PANEL_V, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
+        for (int i = 0; i < BUTTON_COUNT; i++) {
+            int[] uv = buttonUv(i);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, panelX + BUTTON_X, panelY + BUTTON_Y + i * (BUTTON_SIZE + BUTTON_GAP), uv[0], uv[1], BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+        }
+        extractEntries(graphics, mouseX, mouseY);
+    }
+
+    private void extractEntries(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int hovered = slotAt(mouseX, mouseY);
+        for (int slot = 0; slot < rows * COLUMNS; slot++) {
+            int x = leftPos + GRID_X + 1 + (slot % COLUMNS) * SLOT_SIZE;
+            int y = topPos + GRID_Y + 1 + (slot / COLUMNS) * SLOT_SIZE;
+            GridEntry entry = entryAt(slot);
+            if (entry != null) {
+                if (entry.key() instanceof GridKey.ItemKey item) {
+                    graphics.item(item.resource().toStack(), x, y);
+                    if (entry.amount() > 1) {
+                        extractCount(graphics, CountFormat.items(entry.amount()), x, y);
+                    }
+                } else if (entry.key() instanceof GridKey.FluidKey fluid) {
+                    FluidSprites.draw(graphics, fluid.resource(), x, y, 16, 16);
+                    extractCount(graphics, CountFormat.fluid(entry.amount()), x, y);
+                }
+            }
+            if (slot == hovered) {
+                graphics.fill(x, y, x + 16, y + 16, HOVER_COLOR);
+            }
+        }
+    }
+
+    private void extractCount(GuiGraphicsExtractor graphics, String text, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x + 16, y + 16);
+        graphics.pose().scale(0.5F, 0.5F);
+        graphics.text(font, text, -font.width(text), -font.lineHeight + 1, COUNT_COLOR, true);
+        graphics.pose().popMatrix();
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(font, title, (imageWidth - font.width(title)) / 2, TITLE_TEXT_Y - TITLE_BAR_HEIGHT, TITLE_COLOR, false);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        int button = buttonAt(mouseX, mouseY);
+        if (button >= 0) {
+            graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(buttonKey(button))), mouseX, mouseY);
+            return;
+        }
+        GridEntry entry = entryAt(slotAt(mouseX, mouseY));
+        if (entry == null || !menu.getCarried().isEmpty()) {
+            return;
+        }
+        List<Component> lines = new ArrayList<>();
+        if (entry.key() instanceof GridKey.ItemKey item) {
+            lines.addAll(getTooltipFromContainerItem(item.resource().toStack()));
+            lines.add(Component.translatable("gui.nsp.terminal.stored", String.format("%,d", entry.amount())).withStyle(ChatFormatting.GRAY));
+        } else {
+            lines.add(Component.literal(nameOf(entry.key())));
+            lines.add(Component.translatable("gui.nsp.terminal.stored", String.format("%,d mB", entry.amount())).withStyle(ChatFormatting.GRAY));
+        }
+        graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = buttonAt(mouseX, mouseY);
+        if (button >= 0 && event.button() == 0) {
+            cycle(button);
+            playClick();
+            return true;
+        }
+        if (event.button() == 0 && isOverTrack(mouseX, mouseY) && hiddenRows() > 0) {
+            draggingScrollbar = true;
+            scrollToMouse(mouseY);
+            return true;
+        }
+        int slot = slotAt(mouseX, mouseY);
+        if (slot >= 0 && (event.button() == 0 || event.button() == 1)) {
+            clickGrid(event.button(), entryAt(slot));
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (draggingScrollbar) {
+            scrollToMouse(event.y());
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0) {
+            draggingScrollbar = false;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY != 0 && hiddenRows() > 0) {
+            scrollRow = Mth.clamp(scrollRow - (int) Math.signum(scrollY), 0, hiddenRows());
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (searchBox.isFocused() && event.key() != GLFW.GLFW_KEY_ESCAPE) {
+            searchBox.keyPressed(event);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    private void clickGrid(int mouseButton, @Nullable GridEntry entry) {
+        ItemStack carried = menu.getCarried();
+        if (!carried.isEmpty()) {
+            boolean fluidTarget = entry != null && entry.key() instanceof GridKey.FluidKey;
+            if (fluidTarget || NSPClientConfig.TERMINAL_VIEW.get() == TerminalView.FLUIDS) {
+                send(TerminalAction.FILL_CONTAINER, entry == null ? null : entry.key());
+            } else {
+                send(mouseButton == 1 ? TerminalAction.INSERT_ONE : TerminalAction.INSERT_ALL, null);
+            }
+            return;
+        }
+        if (entry == null || !(entry.key() instanceof GridKey.ItemKey)) {
+            return;
+        }
+        boolean shift = minecraft != null && minecraft.hasShiftDown();
+        TerminalAction action = shift ? TerminalAction.TAKE_TO_INVENTORY : mouseButton == 1 ? TerminalAction.TAKE_HALF : TerminalAction.TAKE_STACK;
+        send(action, entry.key());
+    }
+
+    private void send(TerminalAction action, @Nullable GridKey key) {
+        ClientPacketDistributor.sendToServer(new TerminalActionPayload(menu.containerId, action, Optional.ofNullable(key)));
+    }
+
+    private void cycle(int button) {
+        switch (button) {
+            case 0 -> NSPClientConfig.set(NSPClientConfig.TERMINAL_SORT, NSPClientConfig.TERMINAL_SORT.get().next());
+            case 1 -> NSPClientConfig.set(NSPClientConfig.TERMINAL_VIEW, NSPClientConfig.TERMINAL_VIEW.get().next());
+            case 2 -> NSPClientConfig.set(NSPClientConfig.TERMINAL_DIRECTION, NSPClientConfig.TERMINAL_DIRECTION.get().next());
+            case 3 -> NSPClientConfig.set(NSPClientConfig.TERMINAL_AUTOFOCUS, !NSPClientConfig.TERMINAL_AUTOFOCUS.get());
+            case 4 -> {
+                NSPClientConfig.set(NSPClientConfig.TERMINAL_SIZE, NSPClientConfig.TERMINAL_SIZE.get().next());
+                rebuildWidgets();
+            }
+            default -> {
+            }
+        }
+        dirty = true;
+    }
+
+    private int[] buttonUv(int button) {
+        return switch (button) {
+            case 0 -> new int[]{NSPClientConfig.TERMINAL_SORT.get().ordinal() * BUTTON_SIZE, SORT_V};
+            case 1 -> new int[]{NSPClientConfig.TERMINAL_VIEW.get().ordinal() * BUTTON_SIZE, VIEW_V};
+            case 2 -> new int[]{NSPClientConfig.TERMINAL_DIRECTION.get().ordinal() * BUTTON_SIZE, DIRECTION_V};
+            case 3 -> new int[]{FOCUS_U, NSPClientConfig.TERMINAL_AUTOFOCUS.get() ? FOCUS_ON_V : FOCUS_OFF_V};
+            default -> new int[]{NSPClientConfig.TERMINAL_SIZE.get().ordinal() * BUTTON_SIZE, SIZE_V};
+        };
+    }
+
+    private String buttonKey(int button) {
+        return switch (button) {
+            case 0 -> NSPClientConfig.TERMINAL_SORT.get().translationKey();
+            case 1 -> NSPClientConfig.TERMINAL_VIEW.get().translationKey();
+            case 2 -> NSPClientConfig.TERMINAL_DIRECTION.get().translationKey();
+            case 3 -> NSPClientConfig.TERMINAL_AUTOFOCUS.get() ? "gui.nsp.terminal.autofocus.on" : "gui.nsp.terminal.autofocus.off";
+            default -> NSPClientConfig.TERMINAL_SIZE.get().translationKey();
+        };
+    }
+
+    private void playClick() {
+        if (minecraft != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }
+    }
+
+    private int buttonAt(double mouseX, double mouseY) {
+        double x = mouseX - (leftPos - PANEL_WIDTH + BUTTON_X);
+        double y = mouseY - (topPos + PANEL_Y + BUTTON_Y);
+        if (x < 0 || x >= BUTTON_SIZE || y < 0) {
+            return -1;
+        }
+        int index = (int) (y / (BUTTON_SIZE + BUTTON_GAP));
+        if (index >= BUTTON_COUNT || y - index * (BUTTON_SIZE + BUTTON_GAP) >= BUTTON_SIZE) {
+            return -1;
+        }
+        return index;
+    }
+
+    private int slotAt(double mouseX, double mouseY) {
+        double x = mouseX - leftPos - GRID_X;
+        double y = mouseY - topPos - GRID_Y;
+        if (x < 0 || y < 0 || x >= COLUMNS * SLOT_SIZE || y >= rows * SLOT_SIZE) {
+            return -1;
+        }
+        return (int) (y / SLOT_SIZE) * COLUMNS + (int) (x / SLOT_SIZE);
+    }
+
+    private @Nullable GridEntry entryAt(int slot) {
+        if (slot < 0) {
+            return null;
+        }
+        int index = scrollRow * COLUMNS + slot;
+        return index < visible.size() ? visible.get(index) : null;
+    }
+
+    private int handleTravel() {
+        return GRID_Y + rows * SLOT_SIZE - HANDLE_HEIGHT - HANDLE_Y;
+    }
+
+    private int handleY() {
+        int hidden = hiddenRows();
+        return HANDLE_Y + (hidden == 0 ? 0 : scrollRow * handleTravel() / hidden);
+    }
+
+    private boolean isOverTrack(double mouseX, double mouseY) {
+        double x = mouseX - leftPos;
+        double y = mouseY - topPos;
+        return x >= TRACK_X && x < TRACK_X + TRACK_WIDTH && y >= TRACK_Y && y < GRID_Y + rows * SLOT_SIZE + 2;
+    }
+
+    private void scrollToMouse(double mouseY) {
+        double start = topPos + HANDLE_Y + HANDLE_HEIGHT / 2.0;
+        double progress = Mth.clamp((mouseY - start) / handleTravel(), 0.0, 1.0);
+        scrollRow = (int) Math.round(progress * hiddenRows());
+    }
+}

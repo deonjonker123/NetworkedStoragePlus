@@ -22,3 +22,6 @@ Networked Storage. Connect chests and other inventories and access them from a c
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"

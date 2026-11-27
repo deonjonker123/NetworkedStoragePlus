@@ -1,0 +1,55 @@
+package com.misterd.nsp.terminal;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
+public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
+    StreamCodec<RegistryFriendlyByteBuf, GridKey> STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public GridKey decode(RegistryFriendlyByteBuf buf) {
+            return buf.readBoolean() ? new FluidKey(FluidResource.STREAM_CODEC.decode(buf)) : new ItemKey(ItemResource.STREAM_CODEC.decode(buf));
+        }
+
+        @Override
+        public void encode(RegistryFriendlyByteBuf buf, GridKey key) {
+            if (key instanceof FluidKey fluid) {
+                buf.writeBoolean(true);
+                FluidResource.STREAM_CODEC.encode(buf, fluid.resource());
+            } else if (key instanceof ItemKey item) {
+                buf.writeBoolean(false);
+                ItemResource.STREAM_CODEC.encode(buf, item.resource());
+            }
+        }
+    };
+
+    String name();
+
+    String mod();
+
+    record ItemKey(ItemResource resource) implements GridKey {
+        @Override
+        public String name() {
+            return resource.toStack().getHoverName().getString();
+        }
+
+        @Override
+        public String mod() {
+            return BuiltInRegistries.ITEM.getKey(resource.getItem()).getNamespace();
+        }
+    }
+
+    record FluidKey(FluidResource resource) implements GridKey {
+        @Override
+        public String name() {
+            return resource.toStack(1000).getHoverName().getString();
+        }
+
+        @Override
+        public String mod() {
+            return BuiltInRegistries.FLUID.getKey(resource.getFluid()).getNamespace();
+        }
+    }
+}
