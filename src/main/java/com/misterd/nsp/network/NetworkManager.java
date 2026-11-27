@@ -1,6 +1,7 @@
 package com.misterd.nsp.network;
 
 import com.misterd.nsp.config.NSPConfig;
+import com.misterd.nsp.storage.StorageProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -74,6 +75,15 @@ public class NetworkManager {
         for (BlockPos pos : network.nodes()) {
             index.put(pos, network);
         }
+        network.clearStorages();
+        if (network.isOnline()) {
+            for (BlockPos pos : network.nodes()) {
+                if (level.getBlockEntity(pos) instanceof StorageProvider provider) {
+                    provider.provideStorages(network);
+                }
+            }
+        }
+        network.sortStorages();
     }
 
     public void chunkLoaded(long chunk) {

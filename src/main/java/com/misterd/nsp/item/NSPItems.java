@@ -2,6 +2,9 @@ package com.misterd.nsp.item;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
+import com.misterd.nsp.item.custom.DiskItem;
+import com.misterd.nsp.util.DiskTier;
+import com.misterd.nsp.util.DiskType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -24,22 +27,22 @@ public class NSPItems {
     public static final DeferredItem<Item> DISK_HOUSING = ITEMS.registerSimpleItem("disk_housing");
 
     public static final DeferredItem<Item> ITEM_DISK_1K = ITEMS.registerItem("item_disk_1k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.ITEM, DiskTier.ONE_K, props.stacksTo(1)));
     public static final DeferredItem<Item> ITEM_DISK_4K = ITEMS.registerItem("item_disk_4k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.ITEM, DiskTier.FOUR_K, props.stacksTo(1)));
     public static final DeferredItem<Item> ITEM_DISK_16K = ITEMS.registerItem("item_disk_16k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.ITEM, DiskTier.SIXTEEN_K, props.stacksTo(1)));
     public static final DeferredItem<Item> ITEM_DISK_64K = ITEMS.registerItem("item_disk_64k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.ITEM, DiskTier.SIXTY_FOUR_K, props.stacksTo(1)));
 
     public static final DeferredItem<Item> FLUID_DISK_1K = ITEMS.registerItem("fluid_disk_1k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.FLUID, DiskTier.ONE_K, props.stacksTo(1)));
     public static final DeferredItem<Item> FLUID_DISK_4K = ITEMS.registerItem("fluid_disk_4k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.FLUID, DiskTier.FOUR_K, props.stacksTo(1)));
     public static final DeferredItem<Item> FLUID_DISK_16K = ITEMS.registerItem("fluid_disk_16k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.FLUID, DiskTier.SIXTEEN_K, props.stacksTo(1)));
     public static final DeferredItem<Item> FLUID_DISK_64K = ITEMS.registerItem("fluid_disk_64k",
-            props -> new Item(props.stacksTo(1)));
+            props -> new DiskItem(DiskType.FLUID, DiskTier.SIXTY_FOUR_K, props.stacksTo(1)));
 
     public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
 

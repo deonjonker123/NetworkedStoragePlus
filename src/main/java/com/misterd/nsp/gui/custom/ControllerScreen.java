@@ -29,7 +29,7 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final int FILL_HEIGHT = 4;
     private static final int FILL_U = 0;
     private static final int FILL_V = 139;
-    private static final int TITLE_COLOR = 0xFF000000;
+    private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF8C98A4;
     private static final int VALUE_COLOR = 0xFFE6EAEE;
     private static final int ONLINE_COLOR = 0xFF3ED3DF;
@@ -61,11 +61,13 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
         graphics.text(font, title, (imageWidth - font.width(title)) / 2, TITLE_TEXT_Y - TITLE_BAR_HEIGHT, TITLE_COLOR, false);
         NetworkStatus status = menu.status();
         row(graphics, 0, "gui.nsp.controller.status", Component.translatable(status.translationKey()), status == NetworkStatus.ONLINE ? ONLINE_COLOR : WARNING_COLOR);
-        row(graphics, 2, "gui.nsp.controller.blocks", Component.literal(String.format("%,d / %,d", menu.size(), menu.limit())), VALUE_COLOR);
-        int line = 4;
+        row(graphics, 1, "gui.nsp.controller.blocks", Component.literal(String.format("%,d / %,d", menu.size(), menu.limit())), VALUE_COLOR);
+        int line = 3;
         for (NodeKind kind : NodeKind.SHOWN) {
             row(graphics, line++, kind.translationKey(), Component.literal(String.format("%,d", menu.count(kind))), VALUE_COLOR);
         }
+        row(graphics, 10, "gui.nsp.controller.items", Component.literal(String.format("%,d / %,d", menu.itemsStored(), menu.itemsCapacity())), VALUE_COLOR);
+        row(graphics, 11, "gui.nsp.controller.fluids", Component.literal(String.format("%,d / %,d B", menu.fluidsStored() / 1000, menu.fluidsCapacity() / 1000)), VALUE_COLOR);
     }
 
     private void row(GuiGraphicsExtractor graphics, int line, String labelKey, Component value, int valueColor) {

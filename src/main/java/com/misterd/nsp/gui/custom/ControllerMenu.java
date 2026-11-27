@@ -18,14 +18,20 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.IntSupplier;
+import java.util.function.LongSupplier;
 
 public class ControllerMenu extends AbstractContainerMenu {
     private static final int SIZE = 0;
     private static final int LIMIT = 1;
     private static final int STATUS = 2;
     private static final int KINDS = 3;
+    private static final int ITEMS_STORED = 0;
+    private static final int ITEMS_CAPACITY = 1;
+    private static final int FLUIDS_STORED = 2;
+    private static final int FLUIDS_CAPACITY = 3;
 
     private final int[] values = new int[KINDS + NodeKind.values().length];
+    private final long[] longs = new long[4];
     private final ContainerLevelAccess access;
     private final @Nullable ControllerBlockEntity controller;
 
@@ -48,6 +54,10 @@ public class ControllerMenu extends AbstractContainerMenu {
         for (NodeKind kind : NodeKind.values()) {
             addInt(KINDS + kind.ordinal(), () -> network() == null ? 0 : network().count(kind));
         }
+        addLong(ITEMS_STORED, () -> network() == null ? 0 : network().items().stored());
+        addLong(ITEMS_CAPACITY, () -> network() == null ? 0 : network().items().capacity());
+        addLong(FLUIDS_STORED, () -> network() == null ? 0 : network().fluids().stored());
+        addLong(FLUIDS_CAPACITY, () -> network() == null ? 0 : network().fluids().capacity());
     }
 
     private @Nullable Network network() {
@@ -71,6 +81,23 @@ public class ControllerMenu extends AbstractContainerMenu {
         }
     }
 
+    private void addLong(int index, LongSupplier source) {
+        for (int part = 0; part < 4; part++) {
+            int shift = part * 16;
+            addDataSlot(new DataSlot() {
+                @Override
+                public int get() {
+                    return (int) ((source.getAsLong() >>> shift) & 0xFFFF);
+                }
+
+                @Override
+                public void set(int value) {
+                    longs[index] = (longs[index] & ~(0xFFFFL << shift)) | ((long) (value & 0xFFFF) << shift);
+                }
+            });
+        }
+    }
+
     public int size() {
         return values[SIZE];
     }
@@ -87,6 +114,22 @@ public class ControllerMenu extends AbstractContainerMenu {
 
     public int count(NodeKind kind) {
         return values[KINDS + kind.ordinal()];
+    }
+
+    public long itemsStored() {
+        return longs[ITEMS_STORED];
+    }
+
+    public long itemsCapacity() {
+        return longs[ITEMS_CAPACITY];
+    }
+
+    public long fluidsStored() {
+        return longs[FLUIDS_STORED];
+    }
+
+    public long fluidsCapacity() {
+        return longs[FLUIDS_CAPACITY];
     }
 
     @Override

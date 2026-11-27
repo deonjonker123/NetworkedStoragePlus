@@ -50,5 +50,13 @@
   "gui.nsp.controller.exporter": "Exporters",
   "gui.nsp.controller.drive": "Drives",
   "gui.nsp.controller.terminal": "Terminals",
-  "gui.nsp.controller.usage": "%s%% of limit"
+  "gui.nsp.controller.usage": "%s%% of limit",
+  "gui.nsp.controller.items": "Items",
+  "gui.nsp.controller.fluids": "Fluids",
+  "gui.nsp.drive.priority": "Priority",
+  "gui.nsp.drive.priority_hint": "Shift-click: ±10",
+
+  "tooltip.nsp.disk.items": "%s of %s Items Used",
+  "tooltip.nsp.disk.fluids": "%s of %s Buckets Used",
+  "tooltip.nsp.disk.types": "%s of %s Types"
 }

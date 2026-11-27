@@ -1,15 +1,22 @@
 package com.misterd.nsp.network;
 
+import com.misterd.nsp.storage.NetworkStorage;
+import com.misterd.nsp.storage.StorageCollector;
+import com.misterd.nsp.storage.StorageList;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.Set;
 import java.util.UUID;
 
-public class Network {
+public class Network implements StorageCollector {
     private final UUID id;
     private final BlockPos controller;
+    private final StorageList<ItemResource> items = new StorageList<>();
+    private final StorageList<FluidResource> fluids = new StorageList<>();
     private Set<BlockPos> nodes = Set.of();
     private int[] counts = new int[NodeKind.values().length];
     private LongSet chunks = LongSets.EMPTY_SET;
@@ -60,6 +67,34 @@ public class Network {
 
     public void markDirty() {
         dirty = true;
+    }
+
+    public StorageList<ItemResource> items() {
+        return items;
+    }
+
+    public StorageList<FluidResource> fluids() {
+        return fluids;
+    }
+
+    @Override
+    public void addItemStorage(NetworkStorage<ItemResource> storage, int priority) {
+        items.add(storage, priority);
+    }
+
+    @Override
+    public void addFluidStorage(NetworkStorage<FluidResource> storage, int priority) {
+        fluids.add(storage, priority);
+    }
+
+    void clearStorages() {
+        items.clear();
+        fluids.clear();
+    }
+
+    void sortStorages() {
+        items.sort();
+        fluids.sort();
     }
 
     void update(NetworkScan scan) {
