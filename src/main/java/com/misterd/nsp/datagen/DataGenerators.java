@@ -1,10 +1,7 @@
 package com.misterd.nsp.datagen;
 
 import com.misterd.nsp.NetworkedStoragePlus;
-import com.misterd.nsp.datagen.custom.NSPBlockTagProvider;
-import com.misterd.nsp.datagen.custom.NSPLootTableProvider;
-import com.misterd.nsp.datagen.custom.NSPModelProvider;
-import com.misterd.nsp.datagen.custom.NSPRecipeProvider;
+import com.misterd.nsp.datagen.custom.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -30,5 +27,6 @@ public class DataGenerators {
         generator.addProvider(true, new NSPRecipeProvider.Runner(packOutput, lookupProvider));
         generator.addProvider(true, new NSPBlockTagProvider(packOutput, lookupProvider));
         generator.addProvider(true, new NSPModelProvider(packOutput));
+        generator.addProvider(true, new NSPWorldGenProvider(packOutput, lookupProvider));
     }
 }
