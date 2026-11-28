@@ -1,6 +1,6 @@
 package com.misterd.nsp.block.custom;
 
-import com.misterd.nsp.blockentity.custom.ConfigurableCableBlockEntity;
+import com.misterd.nsp.blockentity.custom.DeviceCableBlockEntity;
 import com.misterd.nsp.gui.custom.DeviceMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +39,7 @@ public abstract class DeviceCableBlock extends ConnectableBlock implements Entit
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!(level.getBlockEntity(pos) instanceof ConfigurableCableBlockEntity)) {
+        if (!(level.getBlockEntity(pos) instanceof DeviceCableBlockEntity device) || !device.hasGui()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {

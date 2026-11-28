@@ -4,18 +4,25 @@ import com.misterd.nsp.blockentity.custom.ControllerBlockEntity;
 import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Locale;
+import java.util.function.Consumer;
 
 public class WirelessTerminalItem extends Item {
     private final boolean crafting;
@@ -33,12 +40,12 @@ public class WirelessTerminalItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         GlobalPos link = stack.get(NSPDataComponents.WIRELESS_LINK.get());
         if (link == null) {
-            player.sendOverlayMessage(Component.translatable("message.nsp.wireless.unlinked"));
+            player.sendOverlayMessage(Component.translatable("message.nsp.wireless.unlinked").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
-        String error = check(player, link);
+        Component error = check(player, link);
         if (error != null) {
-            player.sendOverlayMessage(Component.translatable(error));
+            player.sendOverlayMessage(error);
             return InteractionResult.FAIL;
         }
         BlockPos pos = link.pos();
@@ -49,8 +56,26 @@ public class WirelessTerminalItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, builder, flag);
+        GlobalPos link = stack.get(NSPDataComponents.WIRELESS_LINK.get());
+        if (link == null) {
+            builder.accept(Component.translatable("tooltip.nsp.wireless.unlinked").withStyle(ChatFormatting.RED));
+            builder.accept(Component.translatable("tooltip.nsp.wireless.link_hint").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        builder.accept(Component.translatable("tooltip.nsp.wireless.linked").withStyle(ChatFormatting.GREEN));
+        builder.accept(Component.translatable("tooltip.nsp.wireless.location", coordinates(link.pos()), dimension(link.dimension())).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("tooltip.nsp.wireless.relink_hint").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
     public static void link(ItemStack stack, Level level, BlockPos pos) {
         stack.set(NSPDataComponents.WIRELESS_LINK.get(), GlobalPos.of(level.dimension(), pos.immutable()));
+    }
+
+    public static Component linkedMessage(BlockPos pos) {
+        return Component.translatable("message.nsp.wireless.linked", coordinates(pos)).withStyle(ChatFormatting.GREEN);
     }
 
     public static boolean inRange(Player player, BlockPos pos) {
@@ -64,18 +89,42 @@ public class WirelessTerminalItem extends Item {
         return false;
     }
 
-    private static @Nullable String check(Player player, GlobalPos link) {
+    private static @Nullable Component check(Player player, GlobalPos link) {
         Level level = player.level();
         if (!level.dimension().equals(link.dimension())) {
-            return "message.nsp.wireless.out_of_range";
+            return Component.translatable("message.nsp.wireless.other_dimension", dimension(link.dimension())).withStyle(ChatFormatting.GOLD);
         }
         if (!level.isLoaded(link.pos()) || !(level.getBlockEntity(link.pos()) instanceof ControllerBlockEntity controller)) {
-            return "message.nsp.wireless.not_found";
+            return Component.translatable("message.nsp.wireless.not_found").withStyle(ChatFormatting.RED);
         }
-        double range = controller.range();
-        if (player.distanceToSqr(Vec3.atCenterOf(link.pos())) > range * range) {
-            return "message.nsp.wireless.out_of_range";
+        int range = controller.range();
+        double distance = Math.sqrt(player.distanceToSqr(Vec3.atCenterOf(link.pos())));
+        if (distance > range) {
+            return Component.translatable("message.nsp.wireless.out_of_range", number((int) Math.ceil(distance)), number(range)).withStyle(ChatFormatting.GOLD);
         }
         return null;
+    }
+
+    private static Component coordinates(BlockPos pos) {
+        return Component.literal(pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.AQUA);
+    }
+
+    private static Component number(int value) {
+        return Component.literal(String.format("%,d", value)).withStyle(ChatFormatting.WHITE);
+    }
+
+    private static Component dimension(ResourceKey<Level> key) {
+        String[] words = key.identifier().getPath().split("_");
+        StringBuilder name = new StringBuilder();
+        for (String word : words) {
+            if (word.isEmpty()) {
+                continue;
+            }
+            if (!name.isEmpty()) {
+                name.append(' ');
+            }
+            name.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+        }
+        return Component.literal(name.toString()).withStyle(ChatFormatting.LIGHT_PURPLE);
     }
 }

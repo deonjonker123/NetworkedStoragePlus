@@ -6,7 +6,6 @@ import com.misterd.nsp.gui.custom.ControllerMenu;
 import com.misterd.nsp.item.custom.WirelessTerminalItem;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -54,7 +53,7 @@ public class ControllerBlock extends NetworkBlock implements EntityBlock {
         }
         if (!level.isClientSide()) {
             WirelessTerminalItem.link(stack, level, pos);
-            player.sendOverlayMessage(Component.translatable("message.nsp.wireless.linked"));
+            player.sendOverlayMessage(WirelessTerminalItem.linkedMessage(pos));
         }
         return InteractionResult.SUCCESS;
     }

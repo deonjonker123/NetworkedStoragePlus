@@ -2,6 +2,7 @@ package com.misterd.nsp.item;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
+import com.misterd.nsp.item.custom.UpgradeItem;
 import com.misterd.nsp.item.custom.WirelessTerminalItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -14,9 +15,12 @@ public class NSPItems {
 
     public static final DeferredItem<Item> NEXIUM_SHARD = ITEMS.registerSimpleItem("nexium_shard");
     public static final DeferredItem<Item> NEXIUM_ALLOY_INGOT = ITEMS.registerSimpleItem("nexium_alloy_ingot");
-    public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
-    public static final DeferredItem<Item> STACK_UPGRADE = ITEMS.registerSimpleItem("stack_upgrade");
-    public static final DeferredItem<Item> WIRELESS_RANGE_CARD = ITEMS.registerSimpleItem("wireless_range_card");
+    public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerItem("speed_upgrade",
+            props -> new UpgradeItem(UpgradeItem.Kind.SPEED, props));
+    public static final DeferredItem<Item> STACK_UPGRADE = ITEMS.registerItem("stack_upgrade",
+            props -> new UpgradeItem(UpgradeItem.Kind.STACK, props));
+    public static final DeferredItem<Item> WIRELESS_RANGE_CARD = ITEMS.registerItem("wireless_range_card",
+            props -> new UpgradeItem(UpgradeItem.Kind.RANGE, props));
 
     public static final DeferredItem<Item> WIRELESS_TERMINAL = ITEMS.registerItem("wireless_terminal",
             props -> new WirelessTerminalItem(false, props.stacksTo(1)));

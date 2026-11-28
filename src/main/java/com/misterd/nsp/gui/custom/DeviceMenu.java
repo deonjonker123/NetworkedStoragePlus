@@ -1,7 +1,9 @@
 package com.misterd.nsp.gui.custom;
 
 import com.misterd.nsp.blockentity.custom.ConfigurableCableBlockEntity;
+import com.misterd.nsp.blockentity.custom.DeviceCableBlockEntity;
 import com.misterd.nsp.blockentity.custom.ExportCableBlockEntity;
+import com.misterd.nsp.blockentity.custom.LinkCableBlockEntity;
 import com.misterd.nsp.device.CableUpgrades;
 import com.misterd.nsp.device.DeviceSettings;
 import com.misterd.nsp.gui.NSPMenuTypes;
@@ -35,6 +37,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     public static final int BUTTON_INCREASE = 4;
     public static final int BUTTON_DECREASE_TEN = 5;
     public static final int BUTTON_INCREASE_TEN = 6;
+    public static final int BUTTON_ACCESS_MODE = 7;
     public static final int BUTTON_EXPORT_MODE = 8;
     public static final int BUTTON_FILTER_ITEM = 10;
     public static final int BUTTON_FILTER_FLUID = 20;
@@ -46,6 +49,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     private final Player player;
     private final BlockPos pos;
     private final ContainerLevelAccess access;
+    private final boolean hasUpgrades;
 
     public DeviceMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(containerId, inventory, buf.readBlockPos());
@@ -64,29 +68,40 @@ public class DeviceMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, INV_X + col * SLOT_SIZE, HOTBAR_Y));
         }
-        ConfigurableCableBlockEntity device = device();
-        CableUpgrades upgrades = !player.level().isClientSide() && device != null ? device.getUpgrades() : new CableUpgrades(() -> {});
-        for (int i = 0; i < CableUpgrades.SLOTS; i++) {
-            addSlot(new ResourceHandlerSlot(upgrades, upgrades::set, i, UPGRADE_X, UPGRADE_Y + i * SLOT_SIZE));
+        DeviceCableBlockEntity device = device();
+        this.hasUpgrades = device instanceof ConfigurableCableBlockEntity;
+        if (hasUpgrades) {
+            CableUpgrades upgrades = !player.level().isClientSide() && device instanceof ConfigurableCableBlockEntity configurable
+                    ? configurable.getUpgrades()
+                    : new CableUpgrades(() -> {});
+            for (int i = 0; i < CableUpgrades.SLOTS; i++) {
+                addSlot(new ResourceHandlerSlot(upgrades, upgrades::set, i, UPGRADE_X, UPGRADE_Y + i * SLOT_SIZE));
+            }
         }
     }
 
-    public @Nullable ConfigurableCableBlockEntity device() {
-        return player.level().getBlockEntity(pos) instanceof ConfigurableCableBlockEntity device ? device : null;
+    public @Nullable DeviceCableBlockEntity device() {
+        return player.level().getBlockEntity(pos) instanceof DeviceCableBlockEntity device && device.hasGui() ? device : null;
+    }
+
+    public boolean hasUpgrades() {
+        return hasUpgrades;
     }
 
     public boolean hasPriority() {
-        return device() instanceof ExportCableBlockEntity;
+        DeviceCableBlockEntity device = device();
+        return device != null && device.hasPriority();
     }
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        ConfigurableCableBlockEntity device = device();
+        DeviceCableBlockEntity device = device();
         if (device == null) {
             return false;
         }
         DeviceSettings settings = device.getSettings();
         boolean export = device instanceof ExportCableBlockEntity;
+        boolean priority = device.hasPriority();
         int range = DeviceSettings.MAX_PRIORITY - DeviceSettings.MIN_PRIORITY;
         if (buttonId == BUTTON_FILTER_MODE) {
             settings.cycleFilterMode();
@@ -94,13 +109,15 @@ public class DeviceMenu extends AbstractContainerMenu {
             settings.cycleResourceMode();
         } else if (buttonId == BUTTON_REDSTONE_MODE) {
             settings.cycleRedstoneMode();
+        } else if (buttonId == BUTTON_ACCESS_MODE && device instanceof LinkCableBlockEntity) {
+            settings.cycleAccessMode();
         } else if (buttonId == BUTTON_EXPORT_MODE && export) {
             settings.cycleExportMode();
         } else if (buttonId >= BUTTON_FILTER_ITEM && buttonId < BUTTON_FILTER_ITEM + DeviceSettings.FILTER_SLOTS) {
             settings.setFilter(buttonId - BUTTON_FILTER_ITEM, keyFromCarried(false));
         } else if (buttonId >= BUTTON_FILTER_FLUID && buttonId < BUTTON_FILTER_FLUID + DeviceSettings.FILTER_SLOTS) {
             settings.setFilter(buttonId - BUTTON_FILTER_FLUID, keyFromCarried(true));
-        } else if (export && buttonId >= BUTTON_DECREASE && buttonId <= BUTTON_INCREASE_TEN) {
+        } else if (priority && buttonId >= BUTTON_DECREASE && buttonId <= BUTTON_INCREASE_TEN) {
             int delta = switch (buttonId) {
                 case BUTTON_DECREASE -> -1;
                 case BUTTON_INCREASE -> 1;
@@ -108,7 +125,7 @@ public class DeviceMenu extends AbstractContainerMenu {
                 default -> 10;
             };
             settings.setPriority(settings.priority() + delta);
-        } else if (export && buttonId >= BUTTON_SET && buttonId <= BUTTON_SET + range) {
+        } else if (priority && buttonId >= BUTTON_SET && buttonId <= BUTTON_SET + range) {
             settings.setPriority(buttonId - BUTTON_SET + DeviceSettings.MIN_PRIORITY);
         } else {
             return false;
@@ -138,7 +155,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     }
 
     public void setFilter(int slot, @Nullable GridKey key) {
-        ConfigurableCableBlockEntity device = device();
+        DeviceCableBlockEntity device = device();
         if (device != null) {
             device.getSettings().setFilter(slot, key);
             device.settingsChanged();
@@ -157,7 +174,7 @@ public class DeviceMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 0, PLAYER_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (stack.is(NSPItems.SPEED_UPGRADE.get()) || stack.is(NSPItems.STACK_UPGRADE.get())) {
+        } else if (hasUpgrades && (stack.is(NSPItems.SPEED_UPGRADE.get()) || stack.is(NSPItems.STACK_UPGRADE.get()))) {
             if (!moveItemStackTo(stack, PLAYER_SLOTS, PLAYER_SLOTS + CableUpgrades.SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
@@ -174,7 +191,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     }
 
     private void addToFilter(Player player, ItemStack stack) {
-        ConfigurableCableBlockEntity device = device();
+        DeviceCableBlockEntity device = device();
         if (device == null || player.level().isClientSide()) {
             return;
         }
@@ -194,6 +211,6 @@ public class DeviceMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return access.evaluate((level, p) -> level.getBlockEntity(p) instanceof ConfigurableCableBlockEntity && player.isWithinBlockInteractionRange(p, 4.0), true);
+        return access.evaluate((level, p) -> level.getBlockEntity(p) instanceof DeviceCableBlockEntity device && device.hasGui() && player.isWithinBlockInteractionRange(p, 4.0), true);
     }
 }

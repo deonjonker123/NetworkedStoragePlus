@@ -1,10 +1,7 @@
 package com.misterd.nsp.device;
 
 import com.misterd.nsp.terminal.GridKey;
-import com.misterd.nsp.util.ExportMode;
-import com.misterd.nsp.util.FilterMode;
-import com.misterd.nsp.util.RedstoneMode;
-import com.misterd.nsp.util.ResourceMode;
+import com.misterd.nsp.util.*;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Mth;
@@ -25,6 +22,7 @@ public class DeviceSettings {
     private static final String RESOURCE_MODE_KEY = "resource_mode";
     private static final String REDSTONE_MODE_KEY = "redstone_mode";
     private static final String EXPORT_MODE_KEY = "export_mode";
+    private static final String ACCESS_MODE_KEY = "access_mode";
     private static final String PRIORITY_KEY = "priority";
     private static final Codec<List<FilterSlot>> FILTER_CODEC = FilterSlot.CODEC.listOf();
 
@@ -33,6 +31,7 @@ public class DeviceSettings {
     private ResourceMode resourceMode = ResourceMode.BOTH;
     private RedstoneMode redstoneMode = RedstoneMode.IGNORED;
     private ExportMode exportMode = ExportMode.FILL_FIRST;
+    private AccessMode accessMode = AccessMode.BOTH;
     private int priority;
 
     public @Nullable GridKey filter(int slot) {
@@ -85,6 +84,14 @@ public class DeviceSettings {
 
     public ExportMode exportMode() {
         return exportMode;
+    }
+
+    public AccessMode accessMode() {
+        return accessMode;
+    }
+
+    public void cycleAccessMode() {
+        accessMode = accessMode.next();
     }
 
     public void cycleFilterMode() {
@@ -143,6 +150,7 @@ public class DeviceSettings {
         output.putInt(RESOURCE_MODE_KEY, resourceMode.ordinal());
         output.putInt(REDSTONE_MODE_KEY, redstoneMode.ordinal());
         output.putInt(EXPORT_MODE_KEY, exportMode.ordinal());
+        output.putInt(ACCESS_MODE_KEY, accessMode.ordinal());
         output.putInt(PRIORITY_KEY, priority);
     }
 
@@ -159,6 +167,7 @@ public class DeviceSettings {
         resourceMode = byOrdinal(ResourceMode.values(), input.getIntOr(RESOURCE_MODE_KEY, 0));
         redstoneMode = byOrdinal(RedstoneMode.values(), input.getIntOr(REDSTONE_MODE_KEY, 0));
         exportMode = byOrdinal(ExportMode.values(), input.getIntOr(EXPORT_MODE_KEY, 0));
+        accessMode = byOrdinal(AccessMode.values(), input.getIntOr(ACCESS_MODE_KEY, 0));
         setPriority(input.getIntOr(PRIORITY_KEY, 0));
     }
 

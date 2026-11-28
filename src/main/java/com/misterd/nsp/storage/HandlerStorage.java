@@ -7,19 +7,27 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     private final Supplier<@Nullable ResourceHandler<R>> handler;
+    private final Predicate<R> filter;
+    private final BooleanSupplier canInsert;
+    private final BooleanSupplier canExtract;
 
-    public HandlerStorage(Supplier<@Nullable ResourceHandler<R>> handler) {
+    public HandlerStorage(Supplier<@Nullable ResourceHandler<R>> handler, Predicate<R> filter, BooleanSupplier canInsert, BooleanSupplier canExtract) {
         this.handler = handler;
+        this.filter = filter;
+        this.canInsert = canInsert;
+        this.canExtract = canExtract;
     }
 
     @Override
     public long insert(R resource, long amount, boolean simulate) {
         ResourceHandler<R> target = handler.get();
-        if (target == null || amount <= 0) {
+        if (target == null || amount <= 0 || !canInsert.getAsBoolean() || !filter.test(resource)) {
             return 0;
         }
         try (Transaction transaction = Transaction.openRoot()) {
@@ -34,7 +42,7 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     @Override
     public long extract(R resource, long amount, boolean simulate) {
         ResourceHandler<R> target = handler.get();
-        if (target == null || amount <= 0) {
+        if (target == null || amount <= 0 || !canExtract.getAsBoolean() || !filter.test(resource)) {
             return 0;
         }
         try (Transaction transaction = Transaction.openRoot()) {
@@ -49,7 +57,7 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     @Override
     public long getAmount(R resource) {
         ResourceHandler<R> target = handler.get();
-        if (target == null) {
+        if (target == null || !canExtract.getAsBoolean() || !filter.test(resource)) {
             return 0;
         }
         long total = 0;
@@ -65,12 +73,12 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     public Set<R> resources() {
         Set<R> resources = new LinkedHashSet<>();
         ResourceHandler<R> target = handler.get();
-        if (target == null) {
+        if (target == null || !canExtract.getAsBoolean()) {
             return resources;
         }
         for (int i = 0; i < target.size(); i++) {
             R resource = target.getResource(i);
-            if (!resource.isEmpty() && target.getAmountAsLong(i) > 0) {
+            if (!resource.isEmpty() && target.getAmountAsLong(i) > 0 && filter.test(resource)) {
                 resources.add(resource);
             }
         }
@@ -80,12 +88,13 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     @Override
     public long stored() {
         ResourceHandler<R> target = handler.get();
-        if (target == null) {
+        if (target == null || !canExtract.getAsBoolean()) {
             return 0;
         }
         long total = 0;
         for (int i = 0; i < target.size(); i++) {
-            if (!target.getResource(i).isEmpty()) {
+            R resource = target.getResource(i);
+            if (!resource.isEmpty() && filter.test(resource)) {
                 total += target.getAmountAsLong(i);
             }
         }

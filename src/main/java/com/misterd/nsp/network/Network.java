@@ -129,6 +129,10 @@ public class Network implements StorageCollector {
         return storageTargets.contains(pos);
     }
 
+    public List<NetworkTicker> tickers() {
+        return tickers;
+    }
+
     public void tick(ServerLevel level) {
         for (NetworkTicker ticker : List.copyOf(tickers)) {
             ticker.tickOnNetwork(level, this);

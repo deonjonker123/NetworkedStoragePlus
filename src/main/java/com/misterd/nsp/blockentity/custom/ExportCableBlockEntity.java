@@ -4,6 +4,7 @@ import com.misterd.nsp.blockentity.NSPBlockEntities;
 import com.misterd.nsp.device.DeviceSettings;
 import com.misterd.nsp.device.DeviceTransfer;
 import com.misterd.nsp.network.Network;
+import com.misterd.nsp.network.NetworkTicker;
 import com.misterd.nsp.terminal.GridKey;
 import com.misterd.nsp.util.FilterMode;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.resource.Resource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +27,11 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
 
     public ExportCableBlockEntity(BlockPos pos, BlockState state) {
         super(NSPBlockEntities.EXPORT_CABLE_BE.get(), pos, state);
+    }
+
+    @Override
+    public boolean hasPriority() {
+        return true;
     }
 
     @Override
@@ -37,7 +46,7 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         long itemBudget = itemBudget();
         long fluidBudget = fluidBudget();
         for (GridKey key : candidates(network, level.getRandom())) {
-            if (!settings.allows(key, false)) {
+            if (!settings.allows(key, false) || outranked(level, network, key)) {
                 continue;
             }
             if (key instanceof GridKey.ItemKey item && items != null && itemBudget > 0) {
@@ -48,6 +57,38 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
             if (itemBudget <= 0 && fluidBudget <= 0) {
                 break;
             }
+        }
+    }
+
+    private boolean outranked(ServerLevel level, Network network, GridKey key) {
+        for (NetworkTicker ticker : network.tickers()) {
+            if (ticker != this && ticker instanceof ExportCableBlockEntity other && !other.isRemoved()
+                    && other.settings.priority() > settings.priority() && other.accepts(level, network, key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean accepts(ServerLevel level, Network network, GridKey key) {
+        if (!isActive(level) || network.isStorageTarget(targetPos()) || !settings.allows(key, false)) {
+            return false;
+        }
+        if (key instanceof GridKey.ItemKey item) {
+            return hasRoom(itemHandler(), item.resource());
+        }
+        if (key instanceof GridKey.FluidKey fluid) {
+            return hasRoom(fluidHandler(), fluid.resource());
+        }
+        return false;
+    }
+
+    private static <R extends Resource> boolean hasRoom(@Nullable ResourceHandler<R> handler, R resource) {
+        if (handler == null) {
+            return false;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            return handler.insert(resource, 1, transaction) > 0;
         }
     }
 

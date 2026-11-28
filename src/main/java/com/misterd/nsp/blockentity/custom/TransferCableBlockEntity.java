@@ -31,10 +31,6 @@ public abstract class TransferCableBlockEntity extends DeviceCableBlockEntity im
         }
     }
 
-    protected boolean isActive(ServerLevel level) {
-        return true;
-    }
-
     protected int interval() {
         return NSPConfig.deviceInterval();
     }
