@@ -32,6 +32,13 @@
   "message.nsp.wireless.not_found": "Network not found. The controller is missing or not loaded.",
   "message.nsp.wireless.out_of_range": "Out of range: %s / %s blocks",
   "message.nsp.wireless.other_dimension": "The network is in %s",
+  "message.nsp.wireless.none": "No %s found",
+
+  "key.category.nsp.main": "Networked Storage Plus",
+  "key.nsp.wireless_terminal": "Open Wireless Terminal",
+  "key.nsp.wireless_crafting_terminal": "Open Wireless Crafting Terminal",
+
+  "curios.identifier.wireless_terminal": "Wireless Terminal",
 
   "gui.nsp.controller.status": "Status",
   "gui.nsp.controller.online": "Online",

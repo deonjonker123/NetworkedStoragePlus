@@ -1,6 +1,7 @@
 package com.misterd.nsp.item.custom;
 
 import com.misterd.nsp.blockentity.custom.ControllerBlockEntity;
+import com.misterd.nsp.compat.curios.CuriosCompat;
 import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,10 +21,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class WirelessTerminalItem extends Item {
     private final boolean crafting;
@@ -37,23 +41,57 @@ public class WirelessTerminalItem extends Item {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        ItemStack stack = player.getItemInHand(hand);
+        return open(player, player.getItemInHand(hand)) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
+
+    public boolean isCrafting() {
+        return crafting;
+    }
+
+    public boolean open(Player player, ItemStack stack) {
         GlobalPos link = stack.get(NSPDataComponents.WIRELESS_LINK.get());
         if (link == null) {
             player.sendOverlayMessage(Component.translatable("message.nsp.wireless.unlinked").withStyle(ChatFormatting.RED));
-            return InteractionResult.FAIL;
+            return false;
         }
         Component error = check(player, link);
         if (error != null) {
             player.sendOverlayMessage(error);
-            return InteractionResult.FAIL;
+            return false;
         }
         BlockPos pos = link.pos();
         player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> crafting
                         ? new CraftingTerminalMenu(containerId, inventory, pos, true)
                         : new TerminalMenu(containerId, inventory, pos, true), stack.getHoverName()),
                 buf -> buf.writeBlockPos(pos));
-        return InteractionResult.SUCCESS;
+        return true;
+    }
+
+    public static void openFromKeybind(Player player, boolean crafting) {
+        ItemStack stack = find(player, candidate -> candidate.getItem() instanceof WirelessTerminalItem item && item.isCrafting() == crafting);
+        if (stack.isEmpty()) {
+            Component name = Component.translatable(crafting ? "item.nsp.wireless_crafting_terminal" : "item.nsp.wireless_terminal").withStyle(ChatFormatting.AQUA);
+            player.sendOverlayMessage(Component.translatable("message.nsp.wireless.none", name).withStyle(ChatFormatting.RED));
+            return;
+        }
+        ((WirelessTerminalItem) stack.getItem()).open(player, stack);
+    }
+
+    public static ItemStack find(Player player, Predicate<ItemStack> predicate) {
+        if (ModList.get().isLoaded("curios")) {
+            ItemStack curio = CuriosCompat.findFirst(player, predicate);
+            if (!curio.isEmpty()) {
+                return curio;
+            }
+        }
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && predicate.test(stack)) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -79,14 +117,10 @@ public class WirelessTerminalItem extends Item {
     }
 
     public static boolean inRange(Player player, BlockPos pos) {
-        for (InteractionHand hand : InteractionHand.values()) {
-            ItemStack stack = player.getItemInHand(hand);
+        return !find(player, stack -> {
             GlobalPos link = stack.get(NSPDataComponents.WIRELESS_LINK.get());
-            if (stack.getItem() instanceof WirelessTerminalItem && link != null && link.pos().equals(pos) && check(player, link) == null) {
-                return true;
-            }
-        }
-        return false;
+            return stack.getItem() instanceof WirelessTerminalItem && link != null && link.pos().equals(pos) && check(player, link) == null;
+        }).isEmpty();
     }
 
     private static @Nullable Component check(Player player, GlobalPos link) {

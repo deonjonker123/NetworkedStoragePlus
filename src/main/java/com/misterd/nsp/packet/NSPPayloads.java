@@ -4,6 +4,7 @@ import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.DeviceMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
+import com.misterd.nsp.item.custom.WirelessTerminalItem;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -34,5 +35,7 @@ public class NSPPayloads {
                 menu.setFilter(payload.slot(), payload.key().orElse(null));
             }
         });
+        registrar.playToServer(OpenWirelessTerminalPayload.TYPE, OpenWirelessTerminalPayload.STREAM_CODEC, (payload, context) ->
+                WirelessTerminalItem.openFromKeybind(context.player(), payload.crafting()));
     }
 }

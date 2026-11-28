@@ -30,13 +30,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScreen<T> {
     protected static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
@@ -105,6 +99,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private int scrollRow;
     private int builtRevision = -1;
     private boolean dirty = true;
+    private boolean frozen;
     private boolean draggingScrollbar;
 
     public TerminalScreen(T menu, Inventory inventory, Component title) {
@@ -194,9 +189,28 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     }
 
     private void rebuildIfNeeded() {
+        boolean shift = minecraft != null && minecraft.hasShiftDown();
+        if (frozen && !shift) {
+            frozen = false;
+            dirty = true;
+        }
         if (!dirty && builtRevision == menu.revision()) {
             return;
         }
+        List<GridEntry> list = filteredEntries();
+        if (shift && !dirty && !visible.isEmpty()) {
+            visible = freeze(list);
+            frozen = true;
+        } else {
+            list.sort(comparator());
+            visible = list;
+        }
+        builtRevision = menu.revision();
+        dirty = false;
+        scrollRow = Mth.clamp(scrollRow, 0, hiddenRows());
+    }
+
+    private List<GridEntry> filteredEntries() {
         TerminalView view = NSPClientConfig.TERMINAL_VIEW.get();
         String[] tokens = search.trim().toLowerCase(Locale.ROOT).split("\\s+");
         List<GridEntry> list = new ArrayList<>();
@@ -212,19 +226,35 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
                 list.add(new GridEntry(key, entry.getValue()));
             }
         }
+        return list;
+    }
+
+    private Comparator<GridEntry> comparator() {
         Comparator<GridEntry> comparator = switch (NSPClientConfig.TERMINAL_SORT.get()) {
             case COUNT -> Comparator.comparingLong(GridEntry::amount);
             case NAME -> Comparator.comparing((GridEntry entry) -> nameOf(entry.key()), String.CASE_INSENSITIVE_ORDER);
             case MOD -> Comparator.comparing((GridEntry entry) -> entry.key().mod()).thenComparing(entry -> nameOf(entry.key()), String.CASE_INSENSITIVE_ORDER);
         };
-        if (NSPClientConfig.TERMINAL_DIRECTION.get() == SortDirection.DESCENDING) {
-            comparator = comparator.reversed();
+        return NSPClientConfig.TERMINAL_DIRECTION.get() == SortDirection.DESCENDING ? comparator.reversed() : comparator;
+    }
+
+    private List<GridEntry> freeze(List<GridEntry> current) {
+        Map<GridKey, Long> amounts = new HashMap<>();
+        for (GridEntry entry : current) {
+            amounts.put(entry.key(), entry.amount());
         }
-        list.sort(comparator);
-        visible = list;
-        builtRevision = menu.revision();
-        dirty = false;
-        scrollRow = Mth.clamp(scrollRow, 0, hiddenRows());
+        List<GridEntry> list = new ArrayList<>(visible.size());
+        Set<GridKey> placed = new HashSet<>();
+        for (GridEntry entry : visible) {
+            list.add(new GridEntry(entry.key(), amounts.getOrDefault(entry.key(), 0L)));
+            placed.add(entry.key());
+        }
+        for (GridEntry entry : current) {
+            if (!placed.contains(entry.key())) {
+                list.add(entry);
+            }
+        }
+        return list;
     }
 
     private boolean matches(GridKey key, String[] tokens) {
@@ -545,7 +575,11 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             return null;
         }
         int index = scrollRow * COLUMNS + slot;
-        return index < visible.size() ? visible.get(index) : null;
+        if (index >= visible.size()) {
+            return null;
+        }
+        GridEntry entry = visible.get(index);
+        return entry.amount() > 0 ? entry : null;
     }
 
     private int handleTravel() {
