@@ -1,9 +1,14 @@
 package com.misterd.nsp.block.custom;
 
+import com.misterd.nsp.blockentity.custom.ExporterBlockEntity;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class ExporterBlock extends NetworkDeviceBlock {
     public static final MapCodec<ExporterBlock> CODEC = simpleCodec(ExporterBlock::new);
@@ -14,6 +19,11 @@ public class ExporterBlock extends NetworkDeviceBlock {
 
     public ExporterBlock(Properties properties) {
         super(BODY, properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ExporterBlockEntity(pos, state);
     }
 
     @Override

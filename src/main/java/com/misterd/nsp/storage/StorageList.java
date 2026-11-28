@@ -20,7 +20,8 @@ public class StorageList<R extends Resource> {
     }
 
     public void sort() {
-        entries.sort(Comparator.comparingInt((Entry<R> entry) -> entry.priority()).reversed());
+        entries.sort(Comparator.comparingInt((Entry<R> entry) -> entry.priority()).reversed()
+                .thenComparing(entry -> entry.storage().isExternal()));
     }
 
     public long insert(R resource, long amount, boolean simulate) {

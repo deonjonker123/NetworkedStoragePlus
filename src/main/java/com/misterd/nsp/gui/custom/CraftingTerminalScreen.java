@@ -8,8 +8,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-
 public class CraftingTerminalScreen extends TerminalScreen<CraftingTerminalMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/crafting_terminal_gui.png");
     private static final int BOTTOM_V = 94;
@@ -19,11 +17,11 @@ public class CraftingTerminalScreen extends TerminalScreen<CraftingTerminalMenu>
     private static final int GRID_U = 130;
     private static final int GRID_V = 35;
     private static final int GRID_SIZE = 54;
-    private static final int RESULT_X = 116;
-    private static final int RESULT_OFFSET = 28;
+    private static final int RESULT_X = 112;
+    private static final int RESULT_OFFSET = 24;
     private static final int RESULT_U = 130;
     private static final int RESULT_V = 89;
-    private static final int RESULT_SIZE = 26;
+    private static final int RESULT_SIZE = 24;
     private static final int ARROW_X = 83;
     private static final int ARROW_OFFSET = 32;
     private static final int ARROW_U = 159;
@@ -32,8 +30,8 @@ public class CraftingTerminalScreen extends TerminalScreen<CraftingTerminalMenu>
     private static final int ARROW_HEIGHT = 8;
     private static final int CLEAR_SIZE = 8;
     private static final int CLEAR_OFFSET = 9;
-    private static final int CLEAR_NETWORK_X = 80;
-    private static final int CLEAR_INVENTORY_X = 89;
+    private static final int CLEAR_NETWORK_X = 81;
+    private static final int CLEAR_INVENTORY_X = 90;
     private static final int CLEAR_U = 54;
     private static final int CLEAR_NETWORK_V = 43;
     private static final int CLEAR_INVENTORY_V = 51;
@@ -85,10 +83,10 @@ public class CraftingTerminalScreen extends TerminalScreen<CraftingTerminalMenu>
     }
 
     @Override
-    protected @Nullable List<Component> sectionTooltip(double x, double y) {
+    protected TooltipLines.@Nullable Tooltip sectionTooltip(double x, double y, boolean shift) {
         return switch (clearButtonAt(x, y)) {
-            case CraftingTerminalMenu.BUTTON_CLEAR_TO_NETWORK -> List.of(Component.translatable("gui.nsp.crafting_terminal.clear_to_network"));
-            case CraftingTerminalMenu.BUTTON_CLEAR_TO_INVENTORY -> List.of(Component.translatable("gui.nsp.crafting_terminal.clear_to_inventory"));
+            case CraftingTerminalMenu.BUTTON_CLEAR_TO_NETWORK -> TooltipLines.build(font, "gui.nsp.crafting_terminal.clear_to_network", null, "gui.nsp.crafting_terminal.clear_to_network.help", "", shift);
+            case CraftingTerminalMenu.BUTTON_CLEAR_TO_INVENTORY -> TooltipLines.build(font, "gui.nsp.crafting_terminal.clear_to_inventory", null, "gui.nsp.crafting_terminal.clear_to_inventory.help", "", shift);
             default -> null;
         };
     }

@@ -142,7 +142,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         return false;
     }
 
-    protected @Nullable List<Component> sectionTooltip(double x, double y) {
+    protected TooltipLines.@Nullable Tooltip sectionTooltip(double x, double y, boolean shift) {
         return null;
     }
 
@@ -155,7 +155,6 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         menu.setLayout(sectionY());
         inventoryLabelX = TerminalMenu.INV_X;
         inventoryLabelY = sectionY() + menu.inventoryOffset() - INVENTORY_LABEL_OFFSET;
-        menu.setLayout(sectionY());
         super.init();
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
         searchBox = new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("gui.nsp.terminal.search"));
@@ -173,6 +172,16 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
 
     public List<Rect2i> getExtraAreas() {
         return List.of(new Rect2i(leftPos - PANEL_WIDTH, topPos + PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT));
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
+        for (Rect2i area : getExtraAreas()) {
+            if (area.contains((int) mouseX, (int) mouseY)) {
+                return false;
+            }
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);
     }
 
     private void onSearchChanged(String text) {
@@ -346,14 +355,16 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        boolean shift = minecraft != null && minecraft.hasShiftDown();
         int button = buttonAt(mouseX, mouseY);
         if (button >= 0) {
-            graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(buttonKey(button))), mouseX, mouseY);
+            TooltipLines.Tooltip tooltip = TooltipLines.build(font, buttonName(button), Component.translatable(buttonKey(button)), buttonKey(button) + ".help", "", shift);
+            graphics.setTooltipForNextFrame(font, tooltip.lines(), tooltip.image(), mouseX, mouseY);
             return;
         }
-        List<Component> section = sectionTooltip(mouseX - leftPos, mouseY - topPos - sectionY());
+        TooltipLines.Tooltip section = sectionTooltip(mouseX - leftPos, mouseY - topPos - sectionY(), shift);
         if (section != null) {
-            graphics.setComponentTooltipForNextFrame(font, section, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, section.lines(), section.image(), mouseX, mouseY);
             return;
         }
         GridEntry entry = entryAt(slotAt(mouseX, mouseY));
@@ -478,6 +489,16 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             case 2 -> new int[]{NSPClientConfig.TERMINAL_DIRECTION.get().ordinal() * BUTTON_SIZE, DIRECTION_V};
             case 3 -> new int[]{FOCUS_U, NSPClientConfig.TERMINAL_AUTOFOCUS.get() ? FOCUS_ON_V : FOCUS_OFF_V};
             default -> new int[]{NSPClientConfig.TERMINAL_SIZE.get().ordinal() * BUTTON_SIZE, SIZE_V};
+        };
+    }
+
+    private String buttonName(int button) {
+        return switch (button) {
+            case 0 -> "gui.nsp.terminal.sort";
+            case 1 -> "gui.nsp.terminal.view";
+            case 2 -> "gui.nsp.terminal.direction";
+            case 3 -> "gui.nsp.terminal.autofocus";
+            default -> "gui.nsp.terminal.size";
         };
     }
 

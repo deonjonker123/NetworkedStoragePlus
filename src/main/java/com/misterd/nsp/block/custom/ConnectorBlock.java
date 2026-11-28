@@ -1,9 +1,14 @@
 package com.misterd.nsp.block.custom;
 
+import com.misterd.nsp.blockentity.custom.ConnectorBlockEntity;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class ConnectorBlock extends NetworkDeviceBlock {
     public static final MapCodec<ConnectorBlock> CODEC = simpleCodec(ConnectorBlock::new);
@@ -14,6 +19,11 @@ public class ConnectorBlock extends NetworkDeviceBlock {
 
     public ConnectorBlock(Properties properties) {
         super(BODY, properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ConnectorBlockEntity(pos, state);
     }
 
     @Override

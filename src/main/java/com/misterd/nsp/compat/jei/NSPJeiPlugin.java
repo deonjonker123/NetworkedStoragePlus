@@ -2,6 +2,7 @@ package com.misterd.nsp.compat.jei;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.gui.custom.CraftingTerminalScreen;
+import com.misterd.nsp.gui.custom.DeviceScreen;
 import com.misterd.nsp.gui.custom.TerminalScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -64,6 +65,13 @@ public class NSPJeiPlugin implements IModPlugin {
             @Override
             public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory, CraftingTerminalScreen screen, double mouseX, double mouseY) {
                 return TerminalIngredients.under(factory, screen, mouseX, mouseY);
+            }
+        });
+        registration.addGhostIngredientHandler(DeviceScreen.class, new DeviceGhostHandler());
+        registration.addGuiContainerHandler(DeviceScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(DeviceScreen screen) {
+                return screen.getExtraAreas();
             }
         });
     }

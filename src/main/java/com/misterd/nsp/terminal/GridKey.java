@@ -1,11 +1,14 @@
 package com.misterd.nsp.terminal;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
@@ -26,6 +29,11 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
             }
         }
     };
+
+    Codec<GridKey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ItemResource.CODEC.optionalFieldOf("item").forGetter(key -> key instanceof ItemKey item ? Optional.of(item.resource()) : Optional.empty()),
+            FluidResource.CODEC.optionalFieldOf("fluid").forGetter(key -> key instanceof FluidKey fluid ? Optional.of(fluid.resource()) : Optional.empty())
+    ).apply(instance, (item, fluid) -> item.<GridKey>map(ItemKey::new).orElseGet(() -> new FluidKey(fluid.orElseThrow()))));
 
     String name();
 

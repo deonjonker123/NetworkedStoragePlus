@@ -7,6 +7,8 @@ import com.misterd.nsp.config.NSPClientConfig;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.gui.NSPMenuTypes;
 import com.misterd.nsp.gui.custom.*;
+import com.misterd.nsp.gui.tooltip.ClientHelpTooltip;
+import com.misterd.nsp.gui.tooltip.HelpTooltip;
 import com.misterd.nsp.item.NSPCreativeTab;
 import com.misterd.nsp.item.NSPItems;
 import net.neoforged.api.distmarker.Dist;
@@ -16,6 +18,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @Mod(NetworkedStoragePlus.MODID)
@@ -41,6 +44,11 @@ public class NetworkedStoragePlus {
             event.register(NSPMenuTypes.DRIVE_MENU.get(), DriveScreen::new);
             event.register(NSPMenuTypes.TERMINAL_MENU.get(), TerminalScreen<TerminalMenu>::new);
             event.register(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), CraftingTerminalScreen::new);
+            event.register(NSPMenuTypes.DEVICE_MENU.get(), DeviceScreen::new);
+        }
+        @SubscribeEvent
+        public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
+            event.register(HelpTooltip.class, ClientHelpTooltip::new);
         }
     }
 }

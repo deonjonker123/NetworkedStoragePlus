@@ -46,9 +46,12 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     private static final int INCREASE_X = 154;
     private static final int INCREASE_U = 36;
     private static final int BOX_X = 116;
-    private static final int BOX_Y = 51;
+    private static final int BOX_Y = 50;
     private static final int BOX_WIDTH = 34;
     private static final int BOX_HEIGHT = 10;
+    private static final int BOX_U = 130;
+    private static final int BOX_V = 113;
+    private static final int BOX_TEXT_Y = 2;
     private static final int INFO_X = 101;
     private static final int INFO_Y = 8;
     private static final int INFO_PADDING = 3;
@@ -71,7 +74,7 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     protected void init() {
         super.init();
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
-        priorityBox = new EditBox(font, leftPos + BOX_X, topPos + BOX_Y, BOX_WIDTH, BOX_HEIGHT, Component.translatable("gui.nsp.drive.priority"));
+        priorityBox = new EditBox(font, leftPos + BOX_X, topPos + BOX_Y + BOX_TEXT_Y, BOX_WIDTH, BOX_HEIGHT, Component.translatable("gui.nsp.drive.priority"));
         priorityBox.setBordered(false);
         priorityBox.setTextShadow(false);
         priorityBox.setMaxLength(4);
@@ -125,6 +128,7 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + BOX_X, topPos + BOX_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
     }
 
     @Override
@@ -156,9 +160,9 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
         double x = mouseX - leftPos;
         double y = mouseY - topPos;
         if (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, INCREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT)) {
-            graphics.setComponentTooltipForNextFrame(font, List.of(
-                    Component.translatable("gui.nsp.drive.priority"),
-                    Component.translatable("gui.nsp.drive.priority_hint").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            boolean shift = minecraft != null && minecraft.hasShiftDown();
+            TooltipLines.Tooltip tooltip = TooltipLines.build(font, "gui.nsp.priority", Component.literal(String.valueOf(menu.getPriority())), "gui.nsp.priority.help", "drive", shift);
+            graphics.setTooltipForNextFrame(font, tooltip.lines(), tooltip.image(), mouseX, mouseY);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.misterd.nsp.network;
 
+import com.misterd.nsp.blockentity.custom.ConnectorBlockEntity;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.storage.StorageProvider;
 import net.minecraft.core.BlockPos;
@@ -7,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -78,8 +80,15 @@ public class NetworkManager {
         network.clearStorages();
         if (network.isOnline()) {
             for (BlockPos pos : network.nodes()) {
-                if (level.getBlockEntity(pos) instanceof StorageProvider provider) {
+                BlockEntity blockEntity = level.getBlockEntity(pos);
+                if (blockEntity instanceof StorageProvider provider) {
                     provider.provideStorages(network);
+                }
+                if (blockEntity instanceof NetworkTicker ticker) {
+                    network.addTicker(ticker);
+                }
+                if (blockEntity instanceof ConnectorBlockEntity connector && connector.isActive()) {
+                    network.addStorageTarget(connector.targetPos());
                 }
             }
         }

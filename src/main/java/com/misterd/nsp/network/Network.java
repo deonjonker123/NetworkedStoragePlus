@@ -6,17 +6,19 @@ import com.misterd.nsp.storage.StorageList;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class Network implements StorageCollector {
     private final UUID id;
     private final BlockPos controller;
     private final StorageList<ItemResource> items = new StorageList<>();
     private final StorageList<FluidResource> fluids = new StorageList<>();
+    private final List<NetworkTicker> tickers = new ArrayList<>();
+    private final Set<BlockPos> storageTargets = new HashSet<>();
     private Set<BlockPos> nodes = Set.of();
     private int[] counts = new int[NodeKind.values().length];
     private LongSet chunks = LongSets.EMPTY_SET;
@@ -90,11 +92,14 @@ public class Network implements StorageCollector {
     void clearStorages() {
         items.clear();
         fluids.clear();
+        tickers.clear();
+        storageTargets.clear();
     }
 
     void sortStorages() {
         items.sort();
         fluids.sort();
+        tickers.sort(Comparator.comparingInt(NetworkTicker::tickPriority).reversed());
     }
 
     void update(NetworkScan scan) {
@@ -110,5 +115,23 @@ public class Network implements StorageCollector {
             status = NetworkStatus.ONLINE;
         }
         dirty = false;
+    }
+
+    public void addTicker(NetworkTicker ticker) {
+        tickers.add(ticker);
+    }
+
+    public void addStorageTarget(BlockPos pos) {
+        storageTargets.add(pos);
+    }
+
+    public boolean isStorageTarget(BlockPos pos) {
+        return storageTargets.contains(pos);
+    }
+
+    public void tick(ServerLevel level) {
+        for (NetworkTicker ticker : List.copyOf(tickers)) {
+            ticker.tickOnNetwork(level, this);
+        }
     }
 }

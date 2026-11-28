@@ -24,8 +24,14 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(ControllerBlockEntity controller) {
-        if (controller.network != null && controller.network.isDirty() && controller.level instanceof ServerLevel level) {
+        if (controller.network == null || !(controller.level instanceof ServerLevel level)) {
+            return;
+        }
+        if (controller.network.isDirty()) {
             NetworkManager.get(level).rebuild(controller.network);
+        }
+        if (controller.network.isOnline()) {
+            controller.network.tick(level);
         }
     }
 

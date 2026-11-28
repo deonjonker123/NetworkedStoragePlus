@@ -266,14 +266,26 @@ public class TerminalMenu extends AbstractContainerMenu {
         if (available <= 0) {
             return;
         }
+        int accepted;
         try (Transaction transaction = Transaction.openRoot()) {
-            int accepted = handler.insert(fluid, (int) Math.min(available, Integer.MAX_VALUE), transaction);
-            if (accepted > 0 && network.fluids().extract(fluid, accepted, true) == accepted) {
-                network.fluids().extract(fluid, accepted, false);
-                transaction.commit();
-                FluidUtil.triggerSoundAndGameEvent(fluid, player.level(), player.position(), player, true);
-            }
+            accepted = handler.insert(fluid, (int) Math.min(available, Integer.MAX_VALUE), transaction);
         }
+        if (accepted <= 0) {
+            return;
+        }
+        long taken = network.fluids().extract(fluid, accepted, false);
+        if (taken <= 0) {
+            return;
+        }
+        int inserted;
+        try (Transaction transaction = Transaction.openRoot()) {
+            inserted = handler.insert(fluid, (int) taken, transaction);
+            transaction.commit();
+        }
+        if (inserted < taken) {
+            network.fluids().insert(fluid, taken - inserted, false);
+        }
+        FluidUtil.triggerSoundAndGameEvent(fluid, player.level(), player.position(), player, true);
     }
 
     private void emptyContainer(Network network, ResourceHandler<FluidResource> handler, FluidResource fluid) {
@@ -281,14 +293,30 @@ public class TerminalMenu extends AbstractContainerMenu {
         if (room <= 0) {
             return;
         }
+        int available;
         try (Transaction transaction = Transaction.openRoot()) {
-            int extracted = handler.extract(fluid, (int) Math.min(room, Integer.MAX_VALUE), transaction);
-            if (extracted > 0 && network.fluids().insert(fluid, extracted, true) == extracted) {
-                network.fluids().insert(fluid, extracted, false);
+            available = handler.extract(fluid, (int) Math.min(room, Integer.MAX_VALUE), transaction);
+        }
+        if (available <= 0) {
+            return;
+        }
+        long accepted = network.fluids().insert(fluid, available, true);
+        if (accepted <= 0) {
+            return;
+        }
+        int extracted;
+        try (Transaction transaction = Transaction.openRoot()) {
+            extracted = handler.extract(fluid, (int) accepted, transaction);
+            transaction.commit();
+        }
+        long inserted = network.fluids().insert(fluid, extracted, false);
+        if (inserted < extracted) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                handler.insert(fluid, (int) (extracted - inserted), transaction);
                 transaction.commit();
-                FluidUtil.triggerSoundAndGameEvent(fluid, player.level(), player.position(), player, false);
             }
         }
+        FluidUtil.triggerSoundAndGameEvent(fluid, player.level(), player.position(), player, false);
     }
 
     private static FluidResource firstFluid(ResourceHandler<FluidResource> handler) {
