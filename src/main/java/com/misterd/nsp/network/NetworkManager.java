@@ -1,6 +1,5 @@
 package com.misterd.nsp.network;
 
-import com.misterd.nsp.blockentity.custom.ConnectorBlockEntity;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.storage.StorageProvider;
 import net.minecraft.core.BlockPos;
@@ -86,9 +85,6 @@ public class NetworkManager {
                 }
                 if (blockEntity instanceof NetworkTicker ticker) {
                     network.addTicker(ticker);
-                }
-                if (blockEntity instanceof ConnectorBlockEntity connector && connector.isActive()) {
-                    network.addStorageTarget(connector.targetPos());
                 }
             }
         }

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "nsp:block/drive_front",
-    "side": "nsp:block/casing",
-    "top": "nsp:block/casing"
-  }
-}

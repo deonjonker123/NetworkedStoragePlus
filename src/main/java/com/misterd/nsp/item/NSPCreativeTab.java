@@ -21,32 +21,13 @@ public class NSPCreativeTab {
                         output.accept(NSPBlocks.CONTROLLER);
                         output.accept(NSPBlocks.TERMINAL);
                         output.accept(NSPBlocks.CRAFTING_TERMINAL);
-                        output.accept(NSPBlocks.DRIVE);
                         output.accept(NSPBlocks.CABLE);
-                        output.accept(NSPBlocks.CONNECTOR);
-                        output.accept(NSPBlocks.IMPORTER);
-                        output.accept(NSPBlocks.EXPORTER);
-
-                        output.accept(NSPItems.ITEM_DISK_1K);
-                        output.accept(NSPItems.ITEM_DISK_4K);
-                        output.accept(NSPItems.ITEM_DISK_16K);
-                        output.accept(NSPItems.ITEM_DISK_64K);
-                        output.accept(NSPItems.FLUID_DISK_1K);
-                        output.accept(NSPItems.FLUID_DISK_4K);
-                        output.accept(NSPItems.FLUID_DISK_16K);
-                        output.accept(NSPItems.FLUID_DISK_64K);
-                        output.accept(NSPItems.SPEED_UPGRADE);
 
                         output.accept(NSPItems.NEXIUM_SHARD);
                         output.accept(NSPItems.NEXIUM_ALLOY_INGOT);
                         output.accept(NSPItems.NEXIUM_ALLOY_BLOCK);
                         output.accept(NSPItems.NETWORK_CASING);
                         output.accept(NSPItems.LOGIC_CHIP);
-                        output.accept(NSPItems.STORAGE_CHIP_1K);
-                        output.accept(NSPItems.STORAGE_CHIP_4K);
-                        output.accept(NSPItems.STORAGE_CHIP_16K);
-                        output.accept(NSPItems.STORAGE_CHIP_64K);
-                        output.accept(NSPItems.DISK_HOUSING);
 
                         output.accept(NSPBlocks.NEXIUM_BLOCK);
                         output.accept(NSPBlocks.BUDDING_NEXIUM);

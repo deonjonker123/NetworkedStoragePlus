@@ -32,11 +32,7 @@ public class NSPLootTableProvider extends BlockLootSubProvider {
         dropSelf(NSPBlocks.CONTROLLER.get());
         dropSelf(NSPBlocks.TERMINAL.get());
         dropSelf(NSPBlocks.CRAFTING_TERMINAL.get());
-        dropSelf(NSPBlocks.DRIVE.get());
         dropSelf(NSPBlocks.CABLE.get());
-        dropSelf(NSPBlocks.CONNECTOR.get());
-        dropSelf(NSPBlocks.IMPORTER.get());
-        dropSelf(NSPBlocks.EXPORTER.get());
         dropSelf(NSPBlocks.NEXIUM_BLOCK.get());
         dropSelf(NSPBlocks.NEXIUM_ALLOY_BLOCK.get());
         dropWhenSilkTouch(NSPBlocks.BUDDING_NEXIUM.get());

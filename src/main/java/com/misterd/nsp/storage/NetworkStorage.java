@@ -16,8 +16,4 @@ public interface NetworkStorage<R extends Resource> {
     long stored();
 
     long capacity();
-
-    default boolean isExternal() {
-        return false;
-    }
 }

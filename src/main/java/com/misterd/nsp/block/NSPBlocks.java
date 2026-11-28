@@ -30,20 +30,8 @@ public class NSPBlocks {
     public static final DeferredBlock<CraftingTerminalBlock> CRAFTING_TERMINAL = registerBlock("crafting_terminal",
             id -> new CraftingTerminalBlock(machine(id)));
 
-    public static final DeferredBlock<DriveBlock> DRIVE = registerBlock("drive",
-            id -> new DriveBlock(machine(id).noOcclusion()));
-
     public static final DeferredBlock<CableBlock> CABLE = registerBlock("cable",
             id -> new CableBlock(part(id, 0.5F)));
-
-    public static final DeferredBlock<ConnectorBlock> CONNECTOR = registerBlock("connector",
-            id -> new ConnectorBlock(part(id, 1.5F)));
-
-    public static final DeferredBlock<ImporterBlock> IMPORTER = registerBlock("importer",
-            id -> new ImporterBlock(part(id, 1.5F)));
-
-    public static final DeferredBlock<ExporterBlock> EXPORTER = registerBlock("exporter",
-            id -> new ExporterBlock(part(id, 1.5F)));
 
     public static final DeferredBlock<Block> NEXIUM_ALLOY_BLOCK = registerBlock("nexium_alloy_block",
             id -> new Block(BlockBehaviour.Properties.of()

@@ -3,7 +3,6 @@ package com.misterd.nsp.datagen.custom;
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.block.custom.ConnectableBlock;
-import com.misterd.nsp.block.custom.NetworkDeviceBlock;
 import com.misterd.nsp.item.NSPItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -41,12 +40,8 @@ public class NSPModelProvider extends ModelProvider {
         machine(blockModels, NSPBlocks.CONTROLLER.get(), "controller_front", "controller_side");
         machine(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front", "casing");
         machine(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "terminal_crafting_front", "casing");
-        horizontal(blockModels, NSPBlocks.DRIVE.get(), "drive");
 
         cable(blockModels, NSPBlocks.CABLE.get());
-        device(blockModels, NSPBlocks.CONNECTOR.get(), "connector");
-        device(blockModels, NSPBlocks.IMPORTER.get(), "importer");
-        device(blockModels, NSPBlocks.EXPORTER.get(), "exporter");
 
         blockModels.createTrivialCube(NSPBlocks.NEXIUM_BLOCK.get());
         blockModels.createTrivialCube(NSPBlocks.NEXIUM_ALLOY_BLOCK.get());
@@ -57,12 +52,7 @@ public class NSPModelProvider extends ModelProvider {
         cluster(blockModels, NSPBlocks.NEXIUM_CLUSTER.get());
 
         List<Item> flatItems = List.of(
-                NSPItems.NEXIUM_SHARD.get(), NSPItems.NEXIUM_ALLOY_INGOT.get(), NSPItems.NETWORK_CASING.get(), NSPItems.LOGIC_CHIP.get(),
-                NSPItems.STORAGE_CHIP_1K.get(), NSPItems.STORAGE_CHIP_4K.get(), NSPItems.STORAGE_CHIP_16K.get(), NSPItems.STORAGE_CHIP_64K.get(),
-                NSPItems.DISK_HOUSING.get(),
-                NSPItems.ITEM_DISK_1K.get(), NSPItems.ITEM_DISK_4K.get(), NSPItems.ITEM_DISK_16K.get(), NSPItems.ITEM_DISK_64K.get(),
-                NSPItems.FLUID_DISK_1K.get(), NSPItems.FLUID_DISK_4K.get(), NSPItems.FLUID_DISK_16K.get(), NSPItems.FLUID_DISK_64K.get(),
-                NSPItems.SPEED_UPGRADE.get());
+                NSPItems.NEXIUM_SHARD.get(), NSPItems.NEXIUM_ALLOY_INGOT.get(), NSPItems.NETWORK_CASING.get(), NSPItems.LOGIC_CHIP.get());
         for (Item item : flatItems) {
             itemModels.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
@@ -79,37 +69,12 @@ public class NSPModelProvider extends ModelProvider {
         blockModels.registerSimpleItemModel(block, model);
     }
 
-    private void horizontal(BlockModelGenerators blockModels, Block block, String name) {
-        Identifier model = location(name);
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
-                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-        blockModels.registerSimpleItemModel(block, model);
-    }
-
     private void cable(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block)
                 .with(BlockModelGenerators.plainVariant(location("cable_core")));
         arms(generator);
         blockModels.blockStateOutput.accept(generator);
         blockModels.registerSimpleItemModel(block, location("cable"));
-    }
-
-    private void device(BlockModelGenerators blockModels, Block block, String name) {
-        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
-        for (Direction direction : Direction.values()) {
-            generator.with(BlockModelGenerators.condition().term(NetworkDeviceBlock.FACING, direction),
-                    BlockModelGenerators.plainVariant(location(name)).with(switch (direction) {
-                        case NORTH -> BlockModelGenerators.NOP;
-                        case EAST -> BlockModelGenerators.Y_ROT_90;
-                        case SOUTH -> BlockModelGenerators.Y_ROT_180;
-                        case WEST -> BlockModelGenerators.Y_ROT_270;
-                        case UP -> BlockModelGenerators.X_ROT_270;
-                        case DOWN -> BlockModelGenerators.X_ROT_90;
-                    }));
-        }
-        arms(generator);
-        blockModels.blockStateOutput.accept(generator);
-        blockModels.registerSimpleItemModel(block, location(name));
     }
 
     private void arms(MultiPartGenerator generator) {
