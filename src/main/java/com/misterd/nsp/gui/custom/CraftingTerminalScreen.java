@@ -58,6 +58,11 @@ public class CraftingTerminalScreen extends TerminalScreen<CraftingTerminalMenu>
     }
 
     @Override
+    protected int labelGap() {
+        return 0;
+    }
+
+    @Override
     protected void extractSection(GuiGraphicsExtractor graphics, int left, int top) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, left + GRID_X, top + GRID_OFFSET, GRID_U, GRID_V, GRID_SIZE, GRID_SIZE, 256, 256);
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, left + RESULT_X, top + RESULT_OFFSET, RESULT_U, RESULT_V, RESULT_SIZE, RESULT_SIZE, 256, 256);

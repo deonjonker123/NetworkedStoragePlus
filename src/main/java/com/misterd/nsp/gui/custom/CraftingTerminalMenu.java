@@ -5,10 +5,13 @@ import com.misterd.nsp.gui.NSPMenuTypes;
 import com.misterd.nsp.network.Network;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
@@ -21,9 +24,11 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class CraftingTerminalMenu extends TerminalMenu {
@@ -41,6 +46,9 @@ public class CraftingTerminalMenu extends TerminalMenu {
 
     private final CraftingContainer craftSlots = new TransientCraftingContainer(this, 3, 3);
     private final ResultContainer resultSlots = new ResultContainer();
+    private boolean suppressUpdates;
+    private int crafted;
+    private int craftLimit;
 
     public CraftingTerminalMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(containerId, inventory, buf.readBlockPos());
@@ -80,10 +88,9 @@ public class CraftingTerminalMenu extends TerminalMenu {
 
     @Override
     public void slotsChanged(Container container) {
-        if (container == craftSlots) {
+        if (container == craftSlots && !suppressUpdates) {
             updateResult();
         }
-        super.slotsChanged(container);
     }
 
     private void updateResult() {
@@ -95,6 +102,20 @@ public class CraftingTerminalMenu extends TerminalMenu {
         ItemStack result = recipe.map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
         resultSlots.setRecipeUsed(recipe.orElse(null));
         resultSlots.setItem(0, result);
+        if (player instanceof ServerPlayer serverPlayer) {
+            setRemoteSlot(RESULT_SLOT, result);
+            serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), RESULT_SLOT, result));
+        }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput input, Player player) {
+        if (slotId == RESULT_SLOT && input == ContainerInput.QUICK_MOVE) {
+            ItemStack result = resultSlots.getItem(0);
+            crafted = 0;
+            craftLimit = result.isEmpty() ? 0 : result.getMaxStackSize();
+        }
+        super.clicked(slotId, button, input, player);
     }
 
     @Override
@@ -123,13 +144,110 @@ public class CraftingTerminalMenu extends TerminalMenu {
             }
             craftSlots.setItem(i, moving);
         }
+        requestSync();
     }
 
-    private static void toNetwork(Network network, ItemStack stack) {
+    private static void toNetwork(@Nullable Network network, ItemStack stack) {
         if (network != null && !stack.isEmpty()) {
             long inserted = network.items().insert(ItemResource.of(stack), stack.getCount(), false);
             stack.shrink((int) inserted);
         }
+    }
+
+    public void transferRecipe(List<List<ItemStack>> inputs, boolean max) {
+        Network network = network();
+        clearGrid(true);
+        for (int i = 0; i < craftSlots.getContainerSize(); i++) {
+            if (!craftSlots.getItem(i).isEmpty()) {
+                return;
+            }
+        }
+        int size = Math.min(inputs.size(), craftSlots.getContainerSize());
+        ItemResource[] chosen = new ItemResource[size];
+        Map<ItemResource, Integer> demand = new HashMap<>();
+        int target = max ? 64 : 1;
+        for (int i = 0; i < size; i++) {
+            chosen[i] = choose(network, inputs.get(i));
+            if (chosen[i] != null) {
+                demand.merge(chosen[i], 1, Integer::sum);
+                if (max) {
+                    target = Math.min(target, chosen[i].toStack().getMaxStackSize());
+                }
+            }
+        }
+        Map<ItemResource, Integer> share = new HashMap<>();
+        for (Map.Entry<ItemResource, Integer> entry : demand.entrySet()) {
+            long available = available(network, entry.getKey());
+            share.put(entry.getKey(), (int) Math.min(target, Math.max(1, available / entry.getValue())));
+        }
+        suppressUpdates = true;
+        try {
+            for (int i = 0; i < size; i++) {
+                if (chosen[i] == null) {
+                    continue;
+                }
+                ItemStack taken = take(network, chosen[i], share.get(chosen[i]));
+                if (!taken.isEmpty()) {
+                    craftSlots.setItem(i, taken);
+                }
+            }
+        } finally {
+            suppressUpdates = false;
+        }
+        updateResult();
+        requestSync();
+    }
+
+    private @Nullable ItemResource choose(@Nullable Network network, List<ItemStack> alternatives) {
+        ItemResource best = null;
+        long bestAmount = 0;
+        for (ItemStack alternative : alternatives) {
+            ItemResource resource = ItemResource.of(alternative);
+            long amount = network == null ? 0 : network.items().getAmount(resource);
+            if (amount > bestAmount) {
+                best = resource;
+                bestAmount = amount;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        for (ItemStack alternative : alternatives) {
+            ItemResource resource = ItemResource.of(alternative);
+            if (inventoryCount(resource) > 0) {
+                return resource;
+            }
+        }
+        return null;
+    }
+
+    private long available(@Nullable Network network, ItemResource resource) {
+        long amount = network == null ? 0 : network.items().getAmount(resource);
+        return amount + inventoryCount(resource);
+    }
+
+    private int inventoryCount(ItemResource resource) {
+        int count = 0;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < PLAYER_SLOTS; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && resource.matches(stack)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private ItemStack take(@Nullable Network network, ItemResource resource, int count) {
+        int taken = network == null ? 0 : (int) network.items().extract(resource, count, false);
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < PLAYER_SLOTS && taken < count; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && resource.matches(stack)) {
+                taken += stack.split(count - taken).getCount();
+            }
+        }
+        return taken > 0 ? resource.toStack(taken) : ItemStack.EMPTY;
     }
 
     @Override
@@ -165,6 +283,7 @@ public class CraftingTerminalMenu extends TerminalMenu {
                     moveItemStackTo(stack, 0, PLAYER_SLOTS, true);
                 }
                 slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
+                requestSync();
             }
             return ItemStack.EMPTY;
         }
@@ -173,7 +292,7 @@ public class CraftingTerminalMenu extends TerminalMenu {
 
     private ItemStack quickMoveResult(Player player) {
         Slot slot = slots.get(RESULT_SLOT);
-        if (!slot.hasItem()) {
+        if (!slot.hasItem() || crafted >= craftLimit) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = slot.getItem();
@@ -191,68 +310,13 @@ public class CraftingTerminalMenu extends TerminalMenu {
             return ItemStack.EMPTY;
         }
         slot.onTake(player, stack);
+        crafted += original.getCount();
         return original;
     }
 
-    public void transferRecipe(List<List<ItemStack>> inputs, boolean max) {
-        Network network = network();
-        clearGrid(true);
-        for (int i = 0; i < craftSlots.getContainerSize(); i++) {
-            if (!craftSlots.getItem(i).isEmpty()) {
-                return;
-            }
-        }
-        int target = 1;
-        if (max) {
-            target = 64;
-            for (List<ItemStack> alternatives : inputs) {
-                if (!alternatives.isEmpty()) {
-                    target = Math.min(target, alternatives.get(0).getMaxStackSize());
-                }
-            }
-        }
-        int size = Math.min(inputs.size(), craftSlots.getContainerSize());
-        for (int i = 0; i < size; i++) {
-            List<ItemStack> alternatives = inputs.get(i);
-            if (alternatives.isEmpty()) {
-                continue;
-            }
-            ItemStack taken = takeIngredient(network, alternatives, target);
-            if (!taken.isEmpty()) {
-                craftSlots.setItem(i, taken);
-            }
-        }
-    }
-
-    private ItemStack takeIngredient(@Nullable Network network, List<ItemStack> alternatives, int target) {
-        if (network != null) {
-            ItemResource best = null;
-            long bestAmount = 0;
-            for (ItemStack alternative : alternatives) {
-                ItemResource resource = ItemResource.of(alternative);
-                long amount = network.items().getAmount(resource);
-                if (amount > bestAmount) {
-                    best = resource;
-                    bestAmount = amount;
-                }
-            }
-            if (best != null) {
-                int count = (int) network.items().extract(best, Math.min(target, best.toStack().getMaxStackSize()), false);
-                if (count > 0) {
-                    return best.toStack(count);
-                }
-            }
-        }
-        Inventory inventory = player.getInventory();
-        for (ItemStack alternative : alternatives) {
-            for (int slot = 0; slot < PLAYER_SLOTS; slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, alternative)) {
-                    return stack.split(Math.min(target, stack.getCount()));
-                }
-            }
-        }
-        return ItemStack.EMPTY;
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != resultSlots && super.canTakeItemForPickAll(stack, slot);
     }
 
     private class NetworkResultSlot extends ResultSlot {
@@ -266,8 +330,15 @@ public class CraftingTerminalMenu extends TerminalMenu {
             for (int i = 0; i < before.length; i++) {
                 before[i] = craftSlots.getItem(i).copy();
             }
-            super.onTake(player, stack);
-            refill(before);
+            suppressUpdates = true;
+            try {
+                super.onTake(player, stack);
+                refill(before);
+            } finally {
+                suppressUpdates = false;
+            }
+            updateResult();
+            requestSync();
         }
 
         private void refill(ItemStack[] before) {

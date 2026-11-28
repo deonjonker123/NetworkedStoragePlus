@@ -91,8 +91,13 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private static final int FOCUS_U = 101;
     private static final int FOCUS_ON_V = 35;
     private static final int FOCUS_OFF_V = 53;
+    private static final int SPLIT_V = 170;
+    private static final int LABEL_GAP = 11;
+    private static final int LABEL_COLOR = 0xFF404040;
+    private static final int INVENTORY_LABEL_OFFSET = 11;
 
     private final Map<GridKey, String> names = new HashMap<>();
+    private final Map<String, String> modNames = new HashMap<>();
     private EditBox searchBox;
     private String search = "";
     private List<GridEntry> visible = List.of();
@@ -118,6 +123,14 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         return BOTTOM_HEIGHT;
     }
 
+    protected int splitV() {
+        return SPLIT_V;
+    }
+
+    protected int labelGap() {
+        return LABEL_GAP;
+    }
+
     protected int sectionY() {
         return GRID_Y + rows * SLOT_SIZE;
     }
@@ -135,10 +148,13 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
 
     @Override
     protected void init() {
-        int fit = (height - TITLE_BAR_HEIGHT - TOP_HEIGHT - bottomHeight() - SCREEN_MARGIN * 2) / SLOT_SIZE;
+        int fit = (height - TITLE_BAR_HEIGHT - TOP_HEIGHT - bottomHeight() - labelGap() - SCREEN_MARGIN * 2) / SLOT_SIZE;
         rows = Math.max(MIN_ROWS, Math.min(NSPClientConfig.TERMINAL_SIZE.get().rows(), fit));
         imageWidth = GUI_WIDTH;
-        imageHeight = TOP_HEIGHT + rows * SLOT_SIZE + bottomHeight();
+        imageHeight = TOP_HEIGHT + rows * SLOT_SIZE + bottomHeight() + labelGap();
+        menu.setLayout(sectionY());
+        inventoryLabelX = TerminalMenu.INV_X;
+        inventoryLabelY = sectionY() + menu.inventoryOffset() - INVENTORY_LABEL_OFFSET;
         menu.setLayout(sectionY());
         super.init();
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
@@ -173,9 +189,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             return;
         }
         TerminalView view = NSPClientConfig.TERMINAL_VIEW.get();
-        String query = search.trim().toLowerCase(Locale.ROOT);
-        boolean modSearch = query.startsWith("@");
-        String term = modSearch ? query.substring(1) : query;
+        String[] tokens = search.trim().toLowerCase(Locale.ROOT).split("\\s+");
         List<GridEntry> list = new ArrayList<>();
         for (Map.Entry<GridKey, Long> entry : menu.contents().entrySet()) {
             GridKey key = entry.getKey();
@@ -185,13 +199,9 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             if (view == TerminalView.FLUIDS && key instanceof GridKey.ItemKey) {
                 continue;
             }
-            if (!term.isEmpty()) {
-                String haystack = modSearch ? key.mod() : nameOf(key).toLowerCase(Locale.ROOT);
-                if (!haystack.contains(term)) {
-                    continue;
-                }
+            if (matches(key, tokens)) {
+                list.add(new GridEntry(key, entry.getValue()));
             }
-            list.add(new GridEntry(key, entry.getValue()));
         }
         Comparator<GridEntry> comparator = switch (NSPClientConfig.TERMINAL_SORT.get()) {
             case COUNT -> Comparator.comparingLong(GridEntry::amount);
@@ -206,6 +216,49 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         builtRevision = menu.revision();
         dirty = false;
         scrollRow = Mth.clamp(scrollRow, 0, hiddenRows());
+    }
+
+    private boolean matches(GridKey key, String[] tokens) {
+        for (String token : tokens) {
+            if (token.isEmpty()) {
+                continue;
+            }
+            if (token.startsWith("@")) {
+                String term = token.substring(1);
+                if (!key.mod().contains(term) && !modName(key.mod()).contains(term)) {
+                    return false;
+                }
+            } else if (token.startsWith("#")) {
+                String term = token.substring(1);
+                if (key.tags().noneMatch(tag -> tag.contains(term))) {
+                    return false;
+                }
+            } else if (!nameOf(key).toLowerCase(Locale.ROOT).contains(token)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String modName(String namespace) {
+        return modNames.computeIfAbsent(namespace, id -> ModList.get().getModContainerById(id)
+                .map(container -> container.getModInfo().getDisplayName())
+                .orElse(id)
+                .toLowerCase(Locale.ROOT));
+    }
+
+    public record Hovered(GridKey key, Rect2i area) {
+    }
+
+    public @Nullable Hovered hovered(double mouseX, double mouseY) {
+        int slot = slotAt(mouseX, mouseY);
+        GridEntry entry = entryAt(slot);
+        if (entry == null) {
+            return null;
+        }
+        int x = leftPos + GRID_X + 1 + (slot % COLUMNS) * SLOT_SIZE;
+        int y = topPos + GRID_Y + 1 + (slot / COLUMNS) * SLOT_SIZE;
+        return new Hovered(entry.key(), new Rect2i(x, y, 16, 16));
     }
 
     private String nameOf(GridKey key) {
@@ -226,7 +279,18 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         for (int row = 0; row < rows; row++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos + TOP_HEIGHT + row * SLOT_SIZE, 0, TOP_HEIGHT, imageWidth, SLOT_SIZE, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos + sectionY(), 0, bottomV(), imageWidth, bottomHeight(), 256, 256);
+        int bottom = topPos + sectionY();
+        int gap = labelGap();
+        if (gap <= 0) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, bottom, 0, bottomV(), imageWidth, bottomHeight(), 256, 256);
+        } else {
+            int head = splitV() - bottomV();
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, bottom, 0, bottomV(), imageWidth, head, 256, 256);
+            for (int i = 0; i < gap; i++) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, bottom + head + i, 0, splitV(), imageWidth, 1, 256, 256);
+            }
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, bottom + head + gap, 0, splitV(), imageWidth, bottomHeight() - head, 256, 256);
+        }
         for (int row = 0; row < rows; row++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
         }
@@ -276,6 +340,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(font, title, (imageWidth - font.width(title)) / 2, TITLE_TEXT_Y - TITLE_BAR_HEIGHT, TITLE_COLOR, false);
+        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
     }
 
     @Override

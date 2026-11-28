@@ -42,14 +42,15 @@ public class TerminalMenu extends AbstractContainerMenu {
     protected static final int SLOT_SIZE = 18;
     protected static final int PLAYER_SLOTS = 36;
     private static final int SYNC_INTERVAL = 5;
-    private static final int INVENTORY_OFFSET = 7;
+    private static final int INVENTORY_OFFSET = 18;
 
     protected final Player player;
     private final BlockPos pos;
     private final ContainerLevelAccess access;
     private final Map<GridKey, Long> contents = new LinkedHashMap<>();
     private int revision;
-    private int syncTimer;
+    private long lastSync = Long.MIN_VALUE;
+    private boolean forceSync;
     private boolean synced;
 
     public TerminalMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -137,10 +138,12 @@ public class TerminalMenu extends AbstractContainerMenu {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        if (synced && ++syncTimer < SYNC_INTERVAL) {
+        long time = player.level().getGameTime();
+        if (synced && !forceSync && time - lastSync < SYNC_INTERVAL) {
             return;
         }
-        syncTimer = 0;
+        lastSync = time;
+        forceSync = false;
         Map<GridKey, Long> current = snapshot();
         List<GridEntry> changes = new ArrayList<>();
         for (Map.Entry<GridKey, Long> entry : current.entrySet()) {
@@ -164,6 +167,10 @@ public class TerminalMenu extends AbstractContainerMenu {
         synced = true;
     }
 
+    protected void requestSync() {
+        forceSync = true;
+    }
+
     public void handleAction(TerminalAction action, @Nullable GridKey key) {
         Network network = network();
         if (network == null) {
@@ -183,7 +190,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             case INSERT_ALL, INSERT_ONE -> insertCarried(network, action == TerminalAction.INSERT_ONE);
             case FILL_CONTAINER, EMPTY_CONTAINER -> useContainer(network, key);
         }
-        syncTimer = SYNC_INTERVAL;
+        requestSync();
     }
 
     private void takeToCursor(Network network, ItemResource resource, boolean half) {
@@ -306,7 +313,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         if (inserted > 0) {
             stack.shrink((int) inserted);
             slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
-            syncTimer = SYNC_INTERVAL;
+            requestSync();
         }
         return ItemStack.EMPTY;
     }

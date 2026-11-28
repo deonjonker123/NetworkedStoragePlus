@@ -3,12 +3,18 @@ package com.misterd.nsp.gui.custom;
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.network.NetworkStatus;
 import com.misterd.nsp.network.NodeKind;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/controller_gui.png");
@@ -23,6 +29,14 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final int INFO_WIDTH = 162;
     private static final int INFO_PADDING = 4;
     private static final int LINE_HEIGHT = 11;
+    private static final int GRID_X = INFO_X + INFO_PADDING;
+    private static final int GRID_Y = INFO_Y + INFO_PADDING + LINE_HEIGHT * 2 + 8;
+    private static final int COLUMNS = 3;
+    private static final int CELL_WIDTH = 51;
+    private static final int CELL_HEIGHT = 20;
+    private static final int ICON_SIZE = 16;
+    private static final int ICON_MARGIN = 4;
+    private static final int COUNT_GAP = 2;
     private static final int FILL_X = 8;
     private static final int FILL_Y = 149;
     private static final int FILL_WIDTH = 160;
@@ -30,10 +44,10 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final int FILL_U = 0;
     private static final int FILL_V = 139;
     private static final int TITLE_COLOR = 0xFF404040;
-    private static final int LABEL_COLOR = 0xFF8C98A4;
-    private static final int VALUE_COLOR = 0xFFE6EAEE;
-    private static final int ONLINE_COLOR = 0xFF3ED3DF;
-    private static final int WARNING_COLOR = 0xFFF0B23C;
+    private static final int LABEL_COLOR = 0xFF404040;
+    private static final int VALUE_COLOR = 0xFF404040;
+    private static final int ONLINE_COLOR = 0xFF0ec564;
+    private static final int WARNING_COLOR = 0xFF8c5c01;
 
     public ControllerScreen(ControllerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, GUI_WIDTH, GUI_HEIGHT);
@@ -62,18 +76,43 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
         NetworkStatus status = menu.status();
         row(graphics, 0, "gui.nsp.controller.status", Component.translatable(status.translationKey()), status == NetworkStatus.ONLINE ? ONLINE_COLOR : WARNING_COLOR);
         row(graphics, 1, "gui.nsp.controller.blocks", Component.literal(String.format("%,d / %,d", menu.size(), menu.limit())), VALUE_COLOR);
-        int line = 3;
-        for (NodeKind kind : NodeKind.SHOWN) {
-            row(graphics, line++, kind.translationKey(), Component.literal(String.format("%,d", menu.count(kind))), VALUE_COLOR);
+        List<NodeKind> kinds = visibleKinds();
+        for (int i = 0; i < kinds.size(); i++) {
+            NodeKind kind = kinds.get(i);
+            int x = GRID_X + (i % COLUMNS) * CELL_WIDTH;
+            int y = GRID_Y + (i / COLUMNS) * CELL_HEIGHT;
+            int iconX = x + CELL_WIDTH - ICON_SIZE - ICON_MARGIN;
+            String count = String.format("%,d", menu.count(kind));
+            graphics.text(font, count, iconX - COUNT_GAP - font.width(count), y + (ICON_SIZE - font.lineHeight) / 2 + 1, VALUE_COLOR, false);
+            graphics.item(new ItemStack(kind.icon()), iconX, y);
         }
-        row(graphics, 10, "gui.nsp.controller.items", Component.literal(String.format("%,d / %,d", menu.itemsStored(), menu.itemsCapacity())), VALUE_COLOR);
-        row(graphics, 11, "gui.nsp.controller.fluids", Component.literal(String.format("%,d / %,d B", menu.fluidsStored() / 1000, menu.fluidsCapacity() / 1000)), VALUE_COLOR);
     }
 
     private void row(GuiGraphicsExtractor graphics, int line, String labelKey, Component value, int valueColor) {
         int y = INFO_Y + INFO_PADDING + line * LINE_HEIGHT;
         graphics.text(font, Component.translatable(labelKey), INFO_X + INFO_PADDING, y, LABEL_COLOR, false);
         graphics.text(font, value, INFO_X + INFO_WIDTH - INFO_PADDING - font.width(value), y, valueColor, false);
+    }
+
+    private List<NodeKind> visibleKinds() {
+        List<NodeKind> kinds = new ArrayList<>();
+        for (NodeKind kind : NodeKind.SHOWN) {
+            if (menu.count(kind) > 0) {
+                kinds.add(kind);
+            }
+        }
+        return kinds;
+    }
+
+    private @Nullable NodeKind kindAt(double mouseX, double mouseY) {
+        double x = mouseX - leftPos - GRID_X;
+        double y = mouseY - topPos - GRID_Y;
+        if (x < 0 || y < 0 || x >= COLUMNS * CELL_WIDTH) {
+            return null;
+        }
+        int index = (int) (y / CELL_HEIGHT) * COLUMNS + (int) (x / CELL_WIDTH);
+        List<NodeKind> kinds = visibleKinds();
+        return index < kinds.size() ? kinds.get(index) : null;
     }
 
     private double fillRatio() {
@@ -90,6 +129,13 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (isOverFill(mouseX - leftPos, mouseY - topPos)) {
             graphics.setTooltipForNextFrame(Component.translatable("gui.nsp.controller.usage", String.format("%.1f", fillRatio() * 100.0)), mouseX, mouseY);
+            return;
+        }
+        NodeKind kind = kindAt(mouseX, mouseY);
+        if (kind != null) {
+            graphics.setComponentTooltipForNextFrame(font, List.of(
+                    new ItemStack(kind.icon()).getHoverName(),
+                    Component.literal(String.format("%,d", menu.count(kind))).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }
 }

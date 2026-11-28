@@ -6,6 +6,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
+import java.util.stream.Stream;
+
 public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
     StreamCodec<RegistryFriendlyByteBuf, GridKey> STREAM_CODEC = new StreamCodec<>() {
         @Override
@@ -29,6 +31,8 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
 
     String mod();
 
+    Stream<String> tags();
+
     record ItemKey(ItemResource resource) implements GridKey {
         @Override
         public String name() {
@@ -38,6 +42,11 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
         @Override
         public String mod() {
             return BuiltInRegistries.ITEM.getKey(resource.getItem()).getNamespace();
+        }
+
+        @Override
+        public Stream<String> tags() {
+            return resource.getItem().builtInRegistryHolder().tags().map(tag -> tag.location().toString());
         }
     }
 
@@ -50,6 +59,11 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
         @Override
         public String mod() {
             return BuiltInRegistries.FLUID.getKey(resource.getFluid()).getNamespace();
+        }
+
+        @Override
+        public Stream<String> tags() {
+            return resource.getFluid().builtInRegistryHolder().tags().map(tag -> tag.location().toString());
         }
     }
 }

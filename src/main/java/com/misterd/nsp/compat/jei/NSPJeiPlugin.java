@@ -6,14 +6,17 @@ import com.misterd.nsp.gui.custom.TerminalScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.runtime.IClickableIngredient;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
+import java.util.Optional;
 
 @JeiPlugin
 public class NSPJeiPlugin implements IModPlugin {
@@ -46,11 +49,21 @@ public class NSPJeiPlugin implements IModPlugin {
             public List<Rect2i> getGuiExtraAreas(TerminalScreen screen) {
                 return screen.getExtraAreas();
             }
+
+            @Override
+            public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory, TerminalScreen screen, double mouseX, double mouseY) {
+                return TerminalIngredients.under(factory, screen, mouseX, mouseY);
+            }
         });
         registration.addGuiContainerHandler(CraftingTerminalScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(CraftingTerminalScreen screen) {
                 return screen.getExtraAreas();
+            }
+
+            @Override
+            public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory, CraftingTerminalScreen screen, double mouseX, double mouseY) {
+                return TerminalIngredients.under(factory, screen, mouseX, mouseY);
             }
         });
     }

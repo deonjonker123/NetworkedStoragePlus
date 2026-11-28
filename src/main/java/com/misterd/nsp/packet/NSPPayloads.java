@@ -1,6 +1,7 @@
 package com.misterd.nsp.packet;
 
 import com.misterd.nsp.NetworkedStoragePlus;
+import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -20,6 +21,11 @@ public class NSPPayloads {
         registrar.playToServer(TerminalActionPayload.TYPE, TerminalActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
                 menu.handleAction(payload.action(), payload.key().orElse(null));
+            }
+        });
+        registrar.playToServer(CraftingTransferPayload.TYPE, CraftingTransferPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof CraftingTerminalMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
+                menu.transferRecipe(payload.inputs(), payload.max());
             }
         });
     }
