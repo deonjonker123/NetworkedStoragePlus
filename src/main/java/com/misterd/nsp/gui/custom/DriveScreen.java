@@ -2,6 +2,7 @@ package com.misterd.nsp.gui.custom;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.blockentity.custom.DriveBlockEntity;
+import com.misterd.nsp.util.CountFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -23,31 +24,38 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/drive_gui.png");
     private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 176;
-    private static final int GUI_HEIGHT = 148;
+    private static final int GUI_HEIGHT = 160;
     private static final int TITLE_BAR_WIDTH = 145;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
-    private static final int EDIT_BOX_COLOR = 0xFFFFFFFF;
+    private static final int EDIT_BOX_COLOR = 0xFF404040;
     private static final int INVENTORY_LABEL_OFFSET = 11;
-    private static final int FILL_X = 9;
+    private static final int FILL_X = 8;
     private static final int FILL_Y = 27;
     private static final int FILL_WIDTH = 16;
     private static final int FILL_HEIGHT = 4;
     private static final int FILL_U = 36;
     private static final int FILL_V = 83;
     private static final int BUTTON_SIZE = 12;
-    private static final int BUTTON_Y = 42;
+    private static final int BUTTON_Y = 49;
     private static final int BUTTON_V = 71;
     private static final int DECREASE_X = 100;
     private static final int DECREASE_U = 48;
     private static final int INCREASE_X = 154;
     private static final int INCREASE_U = 36;
     private static final int BOX_X = 116;
-    private static final int BOX_Y = 44;
+    private static final int BOX_Y = 51;
     private static final int BOX_WIDTH = 34;
     private static final int BOX_HEIGHT = 10;
+    private static final int INFO_X = 101;
+    private static final int INFO_Y = 8;
+    private static final int INFO_PADDING = 3;
+    private static final float INFO_SCALE = 0.75F;
+    private static final int INFO_LINE_HEIGHT = 11;
+    private static final int MATRIX_GREEN = 0xFF00FF41;
+    private static final int MATRIX_DIM = 0xFF008F11;
 
     private EditBox priorityBox;
     private boolean syncing;
@@ -110,7 +118,9 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
         for (int i = 0; i < DriveBlockEntity.SLOTS; i++) {
             int filled = (int) Math.round(FILL_WIDTH * menu.getFill(i) / 1000.0);
             if (filled > 0) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + FILL_X + i * DriveMenu.SLOT_SIZE, topPos + FILL_Y, FILL_U, FILL_V, filled, FILL_HEIGHT, 256, 256);
+                int x = leftPos + FILL_X + (i % DriveMenu.DISK_COLUMNS) * DriveMenu.SLOT_SIZE;
+                int y = topPos + FILL_Y + (i / DriveMenu.DISK_COLUMNS) * DriveMenu.DISK_ROW_SPACING;
+                graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, x, y, FILL_U, FILL_V, filled, FILL_HEIGHT, 256, 256);
             }
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
@@ -121,6 +131,23 @@ public class DriveScreen extends AbstractContainerScreen<DriveMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(font, title, (imageWidth - font.width(title)) / 2, TITLE_TEXT_Y - TITLE_BAR_HEIGHT, TITLE_COLOR, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
+        extractInfo(graphics);
+    }
+
+    private void extractInfo(GuiGraphicsExtractor graphics) {
+        String[] lines = {
+                Component.translatable("gui.nsp.drive.items").getString(),
+                CountFormat.items(menu.itemsStored()) + " / " + CountFormat.items(menu.itemsCapacity()),
+                Component.translatable("gui.nsp.drive.fluids").getString(),
+                CountFormat.items(menu.fluidsStored() / 1000) + " / " + CountFormat.items(menu.fluidsCapacity() / 1000) + " B"
+        };
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(INFO_X + INFO_PADDING, INFO_Y + INFO_PADDING);
+        graphics.pose().scale(INFO_SCALE, INFO_SCALE);
+        for (int i = 0; i < lines.length; i++) {
+            graphics.text(font, lines[i], 0, i * INFO_LINE_HEIGHT, i % 2 == 0 ? MATRIX_DIM : MATRIX_GREEN, false);
+        }
+        graphics.pose().popMatrix();
     }
 
     @Override

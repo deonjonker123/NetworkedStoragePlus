@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class DriveBlockEntity extends BlockEntity implements StorageProvider {
-    public static final int SLOTS = 9;
+    public static final int SLOTS = 10;
     public static final int MIN_PRIORITY = -999;
     public static final int MAX_PRIORITY = 999;
     private static final String DISKS_KEY = "disks";
@@ -106,6 +106,38 @@ public class DriveBlockEntity extends BlockEntity implements StorageProvider {
             return 0;
         }
         return (int) Math.min(1000, storage.stored() * 1000 / storage.capacity());
+    }
+
+    public long itemsStored() {
+        long total = 0;
+        for (DiskStorage<ItemResource> storage : itemDisks) {
+            total += storage.stored();
+        }
+        return total;
+    }
+
+    public long itemsCapacity() {
+        long total = 0;
+        for (DiskStorage<ItemResource> storage : itemDisks) {
+            total += storage.capacity();
+        }
+        return total;
+    }
+
+    public long fluidsStored() {
+        long total = 0;
+        for (DiskStorage<FluidResource> storage : fluidDisks) {
+            total += storage.stored();
+        }
+        return total;
+    }
+
+    public long fluidsCapacity() {
+        long total = 0;
+        for (DiskStorage<FluidResource> storage : fluidDisks) {
+            total += storage.capacity();
+        }
+        return total;
     }
 
     @Override
@@ -224,7 +256,11 @@ public class DriveBlockEntity extends BlockEntity implements StorageProvider {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        disks.deserialize(input.childOrEmpty(DISKS_KEY));
+        ItemStacksResourceHandler loaded = createHandler(() -> {});
+        loaded.deserialize(input.childOrEmpty(DISKS_KEY));
+        for (int slot = 0; slot < Math.min(loaded.size(), SLOTS); slot++) {
+            disks.set(slot, loaded.getResource(slot), (int) loaded.getAmountAsLong(slot));
+        }
         priority = Mth.clamp(input.getIntOr(PRIORITY_KEY, 0), MIN_PRIORITY, MAX_PRIORITY);
         remount = true;
     }

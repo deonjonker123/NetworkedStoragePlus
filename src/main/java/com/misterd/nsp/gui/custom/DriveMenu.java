@@ -16,13 +16,17 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.LongSupplier;
+
 public class DriveMenu extends AbstractContainerMenu {
     public static final int DISK_X = 8;
     public static final int DISK_Y = 8;
+    public static final int DISK_COLUMNS = 5;
+    public static final int DISK_ROW_SPACING = 29;
     public static final int SLOT_SIZE = 18;
     public static final int INV_X = 8;
-    public static final int INV_Y = 64;
-    public static final int HOTBAR_Y = 124;
+    public static final int INV_Y = 77;
+    public static final int HOTBAR_Y = 136;
     public static final int BUTTON_DECREASE = 0;
     public static final int BUTTON_INCREASE = 1;
     public static final int BUTTON_DECREASE_TEN = 2;
@@ -30,11 +34,16 @@ public class DriveMenu extends AbstractContainerMenu {
     public static final int BUTTON_SET = 100;
     private static final int SLOTS = DriveBlockEntity.SLOTS;
     private static final int PLAYER_END = SLOTS + 36;
+    private static final int ITEMS_STORED = 0;
+    private static final int ITEMS_CAPACITY = 1;
+    private static final int FLUIDS_STORED = 2;
+    private static final int FLUIDS_CAPACITY = 3;
 
     private final ItemStacksResourceHandler disks;
     private final ContainerLevelAccess access;
     private final @Nullable DriveBlockEntity drive;
     private final int[] fills = new int[SLOTS];
+    private final long[] totals = new long[4];
     private int priority;
 
     public DriveMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -56,7 +65,7 @@ public class DriveMenu extends AbstractContainerMenu {
                 if (drive != null) {
                     drive.markDisksChanged();
                 }
-            }, i, DISK_X + i * SLOT_SIZE, DISK_Y));
+            }, i, DISK_X + (i % DISK_COLUMNS) * SLOT_SIZE, DISK_Y + (i / DISK_COLUMNS) * DISK_ROW_SPACING));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -91,6 +100,27 @@ public class DriveMenu extends AbstractContainerMenu {
                 priority = value + DriveBlockEntity.MIN_PRIORITY;
             }
         });
+        addLong(ITEMS_STORED, () -> drive == null ? 0 : drive.itemsStored());
+        addLong(ITEMS_CAPACITY, () -> drive == null ? 0 : drive.itemsCapacity());
+        addLong(FLUIDS_STORED, () -> drive == null ? 0 : drive.fluidsStored());
+        addLong(FLUIDS_CAPACITY, () -> drive == null ? 0 : drive.fluidsCapacity());
+    }
+
+    private void addLong(int index, LongSupplier source) {
+        for (int part = 0; part < 4; part++) {
+            int shift = part * 16;
+            addDataSlot(new DataSlot() {
+                @Override
+                public int get() {
+                    return (int) ((source.getAsLong() >>> shift) & 0xFFFF);
+                }
+
+                @Override
+                public void set(int value) {
+                    totals[index] = (totals[index] & ~(0xFFFFL << shift)) | ((long) (value & 0xFFFF) << shift);
+                }
+            });
+        }
     }
 
     public int getFill(int slot) {
@@ -99,6 +129,22 @@ public class DriveMenu extends AbstractContainerMenu {
 
     public int getPriority() {
         return priority;
+    }
+
+    public long itemsStored() {
+        return totals[ITEMS_STORED];
+    }
+
+    public long itemsCapacity() {
+        return totals[ITEMS_CAPACITY];
+    }
+
+    public long fluidsStored() {
+        return totals[FLUIDS_STORED];
+    }
+
+    public long fluidsCapacity() {
+        return totals[FLUIDS_CAPACITY];
     }
 
     @Override

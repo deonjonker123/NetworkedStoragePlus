@@ -47,6 +47,8 @@
   "gui.nsp.controller.usage": "%s%% of limit",
   "gui.nsp.drive.priority": "Priority",
   "gui.nsp.drive.priority_hint": "Shift-click: ±10",
+  "gui.nsp.drive.items": "Items",
+  "gui.nsp.drive.fluids": "Fluids",
   "gui.nsp.terminal.search": "Search",
   "gui.nsp.terminal.stored": "Stored: %s",
   "gui.nsp.terminal.sort.count": "Sort: Quantity",
