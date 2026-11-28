@@ -11,6 +11,11 @@ import com.misterd.nsp.storage.StorageCollector;
 import com.misterd.nsp.storage.StorageProvider;
 import com.misterd.nsp.util.DiskType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +27,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -155,6 +161,9 @@ public class DriveBlockEntity extends BlockEntity implements StorageProvider {
         if (!refreshing) {
             remount = true;
         }
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     private void remount() {
@@ -263,5 +272,15 @@ public class DriveBlockEntity extends BlockEntity implements StorageProvider {
         }
         priority = Mth.clamp(input.getIntOr(PRIORITY_KEY, 0), MIN_PRIORITY, MAX_PRIORITY);
         remount = true;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 }

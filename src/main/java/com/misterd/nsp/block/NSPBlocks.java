@@ -31,7 +31,7 @@ public class NSPBlocks {
             id -> new CraftingTerminalBlock(machine(id)));
 
     public static final DeferredBlock<DriveBlock> DRIVE = registerBlock("drive",
-            id -> new DriveBlock(machine(id)));
+            id -> new DriveBlock(machine(id).noOcclusion()));
 
     public static final DeferredBlock<CableBlock> CABLE = registerBlock("cable",
             id -> new CableBlock(part(id, 0.5F)));

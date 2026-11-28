@@ -41,7 +41,7 @@ public class NSPModelProvider extends ModelProvider {
         machine(blockModels, NSPBlocks.CONTROLLER.get(), "controller_front", "controller_side");
         machine(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front", "casing");
         machine(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "terminal_crafting_front", "casing");
-        machine(blockModels, NSPBlocks.DRIVE.get(), "drive_front", "casing");
+        horizontal(blockModels, NSPBlocks.DRIVE.get(), "drive");
 
         cable(blockModels, NSPBlocks.CABLE.get());
         device(blockModels, NSPBlocks.CONNECTOR.get(), "connector");
@@ -74,6 +74,13 @@ public class NSPModelProvider extends ModelProvider {
                 .put(TextureSlot.SIDE, texture(side))
                 .put(TextureSlot.TOP, texture("casing"));
         Identifier model = ModelTemplates.CUBE_ORIENTABLE.create(block, textures, blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blockModels.registerSimpleItemModel(block, model);
+    }
+
+    private void horizontal(BlockModelGenerators blockModels, Block block, String name) {
+        Identifier model = location(name);
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blockModels.registerSimpleItemModel(block, model);
