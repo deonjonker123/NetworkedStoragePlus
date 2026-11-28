@@ -55,7 +55,11 @@ public class CraftingTerminalMenu extends TerminalMenu {
     }
 
     public CraftingTerminalMenu(int containerId, Inventory inventory, BlockPos pos) {
-        super(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), containerId, inventory, pos);
+        this(containerId, inventory, pos, false);
+    }
+
+    public CraftingTerminalMenu(int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
+        super(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), containerId, inventory, pos, wireless);
         addSlot(new NetworkResultSlot(inventory.player, RESULT_X, DEFAULT_SECTION_Y + RESULT_OFFSET));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {

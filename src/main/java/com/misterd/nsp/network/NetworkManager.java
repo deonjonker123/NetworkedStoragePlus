@@ -1,5 +1,6 @@
 package com.misterd.nsp.network;
 
+import com.misterd.nsp.blockentity.custom.LinkCableBlockEntity;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.storage.StorageProvider;
 import net.minecraft.core.BlockPos;
@@ -85,6 +86,9 @@ public class NetworkManager {
                 }
                 if (blockEntity instanceof NetworkTicker ticker) {
                     network.addTicker(ticker);
+                }
+                if (blockEntity instanceof LinkCableBlockEntity link) {
+                    network.addStorageTarget(link.targetPos());
                 }
             }
         }

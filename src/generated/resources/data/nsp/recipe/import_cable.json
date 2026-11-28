@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:link_cable",
+    "minecraft:hopper"
+  ],
+  "result": {
+    "id": "nsp:import_cable"
+  }
+}

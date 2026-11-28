@@ -22,12 +22,20 @@ public class NSPCreativeTab {
                         output.accept(NSPBlocks.TERMINAL);
                         output.accept(NSPBlocks.CRAFTING_TERMINAL);
                         output.accept(NSPBlocks.CABLE);
+                        output.accept(NSPBlocks.LINK_CABLE);
+                        output.accept(NSPBlocks.IMPORT_CABLE);
+                        output.accept(NSPBlocks.FILTERED_IMPORT_CABLE);
+                        output.accept(NSPBlocks.EXPORT_CABLE);
+
+                        output.accept(NSPItems.WIRELESS_TERMINAL);
+                        output.accept(NSPItems.WIRELESS_CRAFTING_TERMINAL);
+                        output.accept(NSPItems.WIRELESS_RANGE_CARD);
+                        output.accept(NSPItems.SPEED_UPGRADE);
+                        output.accept(NSPItems.STACK_UPGRADE);
 
                         output.accept(NSPItems.NEXIUM_SHARD);
                         output.accept(NSPItems.NEXIUM_ALLOY_INGOT);
                         output.accept(NSPItems.NEXIUM_ALLOY_BLOCK);
-                        output.accept(NSPItems.NETWORK_CASING);
-                        output.accept(NSPItems.LOGIC_CHIP);
 
                         output.accept(NSPBlocks.NEXIUM_BLOCK);
                         output.accept(NSPBlocks.BUDDING_NEXIUM);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "E": "minecraft:ender_pearl",
+    "S": "nsp:nexium_shard"
+  },
+  "pattern": [
+    "EAE",
+    "ASA",
+    "EAE"
+  ],
+  "result": {
+    "id": "nsp:wireless_range_card"
+  }
+}

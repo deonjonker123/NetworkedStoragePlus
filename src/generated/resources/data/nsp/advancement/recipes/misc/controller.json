@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_network_casing": {
+    "has_nexium_block": {
       "conditions": {
         "items": [
           {
-            "items": "nsp:network_casing"
+            "items": "nsp:nexium_block"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_network_casing"
+      "has_nexium_block"
     ]
   ],
   "rewards": {

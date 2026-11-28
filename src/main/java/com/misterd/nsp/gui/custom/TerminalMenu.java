@@ -2,6 +2,7 @@ package com.misterd.nsp.gui.custom;
 
 import com.misterd.nsp.block.custom.TerminalBlock;
 import com.misterd.nsp.gui.NSPMenuTypes;
+import com.misterd.nsp.item.custom.WirelessTerminalItem;
 import com.misterd.nsp.network.Network;
 import com.misterd.nsp.network.NetworkManager;
 import com.misterd.nsp.packet.TerminalUpdatePayload;
@@ -47,6 +48,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     protected final Player player;
     private final BlockPos pos;
     private final ContainerLevelAccess access;
+    private final boolean wireless;
     private final Map<GridKey, Long> contents = new LinkedHashMap<>();
     private int revision;
     private long lastSync = Long.MIN_VALUE;
@@ -58,14 +60,19 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     public TerminalMenu(int containerId, Inventory inventory, BlockPos pos) {
-        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, pos);
+        this(containerId, inventory, pos, false);
     }
 
-    protected TerminalMenu(MenuType<?> type, int containerId, Inventory inventory, BlockPos pos) {
+    public TerminalMenu(int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
+        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, pos, wireless);
+    }
+
+    protected TerminalMenu(MenuType<?> type, int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
         super(type, containerId);
         this.player = inventory.player;
         this.pos = pos.immutable();
         this.access = ContainerLevelAccess.create(player.level(), this.pos);
+        this.wireless = wireless;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * SLOT_SIZE, DEFAULT_INV_Y + row * SLOT_SIZE));
@@ -348,6 +355,9 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+        if (wireless) {
+            return WirelessTerminalItem.inRange(player, pos);
+        }
         return access.evaluate((level, p) -> isValidBlock(level.getBlockState(p).getBlock()) && player.isWithinBlockInteractionRange(p, 4.0), true);
     }
 }

@@ -1,8 +1,12 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "front": "nsp:block/terminal_front",
-    "side": "nsp:block/casing",
-    "top": "nsp:block/casing"
+    "down": "nsp:block/bottom",
+    "east": "nsp:block/side",
+    "north": "nsp:block/terminal_front",
+    "particle": "nsp:block/side",
+    "south": "nsp:block/back",
+    "up": "nsp:block/top",
+    "west": "nsp:block/side"
   }
 }

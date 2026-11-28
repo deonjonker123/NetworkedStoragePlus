@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:import_cable",
+    "minecraft:comparator",
+    "nsp:nexium_shard"
+  ],
+  "result": {
+    "id": "nsp:filtered_import_cable"
+  }
+}

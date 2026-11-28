@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_network_casing": {
+    "has_cable": {
       "conditions": {
         "items": [
           {
-            "items": "nsp:network_casing"
+            "items": "nsp:cable"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_network_casing"
+      "has_cable"
     ]
   ],
   "rewards": {

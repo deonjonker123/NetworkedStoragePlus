@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_nexium_alloy_ingot": {
+    "has_terminal": {
       "conditions": {
         "items": [
           {
-            "items": "nsp:nexium_alloy_ingot"
+            "items": "nsp:terminal"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "nsp:logic_chip"
+        "recipe": "nsp:wireless_terminal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_nexium_alloy_ingot"
+      "has_terminal"
     ]
   ],
   "rewards": {
     "recipes": [
-      "nsp:logic_chip"
+      "nsp:wireless_terminal"
     ]
   }
 }

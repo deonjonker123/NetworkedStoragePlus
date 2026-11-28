@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:wireless_terminal",
+    "minecraft:crafting_table",
+    "nsp:nexium_shard"
+  ],
+  "result": {
+    "id": "nsp:wireless_crafting_terminal"
+  }
+}

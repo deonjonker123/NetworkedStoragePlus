@@ -33,6 +33,18 @@ public class NSPBlocks {
     public static final DeferredBlock<CableBlock> CABLE = registerBlock("cable",
             id -> new CableBlock(part(id, 0.5F)));
 
+    public static final DeferredBlock<LinkCableBlock> LINK_CABLE = registerBlock("link_cable",
+            id -> new LinkCableBlock(part(id, 0.5F)));
+
+    public static final DeferredBlock<ImportCableBlock> IMPORT_CABLE = registerBlock("import_cable",
+            id -> new ImportCableBlock(part(id, 0.5F)));
+
+    public static final DeferredBlock<FilteredImportCableBlock> FILTERED_IMPORT_CABLE = registerBlock("filtered_import_cable",
+            id -> new FilteredImportCableBlock(part(id, 0.5F)));
+
+    public static final DeferredBlock<ExportCableBlock> EXPORT_CABLE = registerBlock("export_cable",
+            id -> new ExportCableBlock(part(id, 0.5F)));
+
     public static final DeferredBlock<Block> NEXIUM_ALLOY_BLOCK = registerBlock("nexium_alloy_block",
             id -> new Block(BlockBehaviour.Properties.of()
                     .setId(key(id))

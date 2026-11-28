@@ -7,7 +7,7 @@ public class CableBlock extends ConnectableBlock {
     public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
 
     public CableBlock(Properties properties) {
-        super(Block.box(5, 5, 5, 11, 11, 11), properties);
+        super(Block.box(6, 6, 6, 10, 10, 10), Block.box(6, 6, 0, 10, 10, 6), properties);
     }
 
     @Override

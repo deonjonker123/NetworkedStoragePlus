@@ -1,19 +1,7 @@
 {
   "variants": {
-    "facing=east": {
-      "model": "nsp:block/controller",
-      "y": 90
-    },
-    "facing=north": {
+    "": {
       "model": "nsp:block/controller"
-    },
-    "facing=south": {
-      "model": "nsp:block/controller",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "nsp:block/controller",
-      "y": 270
     }
   }
 }

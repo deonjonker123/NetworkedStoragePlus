@@ -4,6 +4,10 @@ import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.block.custom.CableBlock;
 import com.misterd.nsp.block.custom.ControllerBlock;
 import com.misterd.nsp.block.custom.CraftingTerminalBlock;
+import com.misterd.nsp.block.custom.ExportCableBlock;
+import com.misterd.nsp.block.custom.FilteredImportCableBlock;
+import com.misterd.nsp.block.custom.ImportCableBlock;
+import com.misterd.nsp.block.custom.LinkCableBlock;
 import com.misterd.nsp.block.custom.TerminalBlock;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -14,11 +18,15 @@ import java.util.List;
 public enum NodeKind {
     CONTROLLER,
     CABLE,
+    LINK_CABLE,
+    IMPORT_CABLE,
+    FILTERED_IMPORT_CABLE,
+    EXPORT_CABLE,
     TERMINAL,
     CRAFTING_TERMINAL,
     OTHER;
 
-    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, CABLE);
+    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, LINK_CABLE, IMPORT_CABLE, FILTERED_IMPORT_CABLE, EXPORT_CABLE, CABLE);
 
     public static NodeKind of(Block block) {
         if (block instanceof ControllerBlock) {
@@ -26,6 +34,18 @@ public enum NodeKind {
         }
         if (block instanceof CableBlock) {
             return CABLE;
+        }
+        if (block instanceof LinkCableBlock) {
+            return LINK_CABLE;
+        }
+        if (block instanceof ImportCableBlock) {
+            return IMPORT_CABLE;
+        }
+        if (block instanceof FilteredImportCableBlock) {
+            return FILTERED_IMPORT_CABLE;
+        }
+        if (block instanceof ExportCableBlock) {
+            return EXPORT_CABLE;
         }
         if (block instanceof CraftingTerminalBlock) {
             return CRAFTING_TERMINAL;
@@ -40,6 +60,10 @@ public enum NodeKind {
         return switch (this) {
             case CONTROLLER -> NSPBlocks.CONTROLLER.get();
             case CABLE -> NSPBlocks.CABLE.get();
+            case LINK_CABLE -> NSPBlocks.LINK_CABLE.get();
+            case IMPORT_CABLE -> NSPBlocks.IMPORT_CABLE.get();
+            case FILTERED_IMPORT_CABLE -> NSPBlocks.FILTERED_IMPORT_CABLE.get();
+            case EXPORT_CABLE -> NSPBlocks.EXPORT_CABLE.get();
             case TERMINAL -> NSPBlocks.TERMINAL.get();
             case CRAFTING_TERMINAL -> NSPBlocks.CRAFTING_TERMINAL.get();
             case OTHER -> null;

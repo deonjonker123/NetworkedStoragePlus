@@ -20,17 +20,19 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/controller_gui.png");
     private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 176;
-    private static final int GUI_HEIGHT = 161;
+    private static final int GUI_HEIGHT = 253;
     private static final int TITLE_BAR_WIDTH = 145;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
     private static final int INFO_X = 7;
     private static final int INFO_Y = 7;
     private static final int INFO_WIDTH = 162;
-    private static final int INFO_PADDING = 4;
     private static final int LINE_HEIGHT = 11;
-    private static final int GRID_X = INFO_X + INFO_PADDING;
-    private static final int GRID_Y = INFO_Y + INFO_PADDING + LINE_HEIGHT * 2 + 8;
+    private static final int PANEL_X = 8;
+    private static final int PANEL_Y = 45;
+    private static final int PANEL_PADDING = 4;
+    private static final int GRID_X = PANEL_X + PANEL_PADDING;
+    private static final int GRID_Y = PANEL_Y + PANEL_PADDING;
     private static final int COLUMNS = 3;
     private static final int CELL_WIDTH = 51;
     private static final int CELL_HEIGHT = 20;
@@ -39,10 +41,11 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final int COUNT_GAP = 2;
     private static final int FILL_X = 8;
     private static final int FILL_Y = 149;
-    private static final int FILL_WIDTH = 160;
+    private static final int FILL_WIDTH = 124;
     private static final int FILL_HEIGHT = 4;
     private static final int FILL_U = 0;
     private static final int FILL_V = 139;
+    private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
     private static final int VALUE_COLOR = 0xFF404040;
@@ -76,6 +79,7 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
         NetworkStatus status = menu.status();
         row(graphics, 0, "gui.nsp.controller.status", Component.translatable(status.translationKey()), status == NetworkStatus.ONLINE ? ONLINE_COLOR : WARNING_COLOR);
         row(graphics, 1, "gui.nsp.controller.blocks", Component.literal(String.format("%,d / %,d", menu.size(), menu.limit())), VALUE_COLOR);
+        row(graphics, 2, "gui.nsp.controller.range", Component.translatable("gui.nsp.controller.range.value", String.format("%,d", menu.range())), VALUE_COLOR);
         List<NodeKind> kinds = visibleKinds();
         for (int i = 0; i < kinds.size(); i++) {
             NodeKind kind = kinds.get(i);
@@ -86,12 +90,13 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
             graphics.text(font, count, iconX - COUNT_GAP - font.width(count), y + (ICON_SIZE - font.lineHeight) / 2 + 1, VALUE_COLOR, false);
             graphics.item(new ItemStack(kind.icon()), iconX, y);
         }
+        graphics.text(font, playerInventoryTitle, ControllerMenu.INV_X, ControllerMenu.INV_Y - INVENTORY_LABEL_OFFSET, LABEL_COLOR, false);
     }
 
     private void row(GuiGraphicsExtractor graphics, int line, String labelKey, Component value, int valueColor) {
-        int y = INFO_Y + INFO_PADDING + line * LINE_HEIGHT;
-        graphics.text(font, Component.translatable(labelKey), INFO_X + INFO_PADDING, y, LABEL_COLOR, false);
-        graphics.text(font, value, INFO_X + INFO_WIDTH - INFO_PADDING - font.width(value), y, valueColor, false);
+        int y = INFO_Y + line * LINE_HEIGHT;
+        graphics.text(font, Component.translatable(labelKey), INFO_X, y, LABEL_COLOR, false);
+        graphics.text(font, value, INFO_X + INFO_WIDTH - font.width(value), y, valueColor, false);
     }
 
     private List<NodeKind> visibleKinds() {

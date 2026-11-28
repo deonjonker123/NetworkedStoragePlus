@@ -5,6 +5,10 @@
   "block.nsp.terminal": "Terminal",
   "block.nsp.crafting_terminal": "Crafting Terminal",
   "block.nsp.cable": "Cable",
+  "block.nsp.link_cable": "Link Cable",
+  "block.nsp.import_cable": "Import Cable",
+  "block.nsp.filtered_import_cable": "Filtered Import Cable",
+  "block.nsp.export_cable": "Export Cable",
   "block.nsp.nexium_block": "Block of Nexium",
   "block.nsp.nexium_alloy_block": "Block of Nexium Alloy",
   "block.nsp.budding_nexium": "Budding Nexium",
@@ -15,11 +19,18 @@
 
   "item.nsp.nexium_shard": "Nexium Shard",
   "item.nsp.nexium_alloy_ingot": "Nexium Alloy Ingot",
-  "item.nsp.network_casing": "Network Casing",
-  "item.nsp.logic_chip": "Logic Chip",
+  "item.nsp.speed_upgrade": "Speed Upgrade",
+  "item.nsp.stack_upgrade": "Stack Upgrade",
+  "item.nsp.wireless_range_card": "Wireless Range Card",
+  "item.nsp.wireless_terminal": "Wireless Terminal",
+  "item.nsp.wireless_crafting_terminal": "Wireless Crafting Terminal",
 
   "message.nsp.network.limit": "Network limit reached (%s blocks)",
   "message.nsp.network.controller": "Network already has a controller",
+  "message.nsp.wireless.linked": "Linked to network",
+  "message.nsp.wireless.unlinked": "Not linked to a network",
+  "message.nsp.wireless.not_found": "Network not found",
+  "message.nsp.wireless.out_of_range": "Out of range",
 
   "gui.nsp.controller.status": "Status",
   "gui.nsp.controller.online": "Online",
@@ -27,6 +38,8 @@
   "gui.nsp.controller.multiple_controllers": "Multiple controllers",
   "gui.nsp.controller.blocks": "Blocks",
   "gui.nsp.controller.usage": "%s%% of limit",
+  "gui.nsp.controller.range": "Range",
+  "gui.nsp.controller.range.value": "%s blocks",
 
   "gui.nsp.terminal.search": "Search",
   "gui.nsp.terminal.stored": "Stored: %s",
@@ -74,5 +87,43 @@
   "gui.nsp.crafting_terminal.clear_to_inventory": "Take Items",
   "gui.nsp.crafting_terminal.clear_to_inventory.help": "Move items on the crafting grid to the player inventory",
 
-  "tooltip.nsp.press_shift": "<Press SHIFT for help>"
+  "tooltip.nsp.press_shift": "<Press SHIFT for help>",
+
+  "gui.nsp.priority": "Priority",
+  "gui.nsp.priority.help.exporter": "When the network runs short on an item, higher priority export cables are served first. Click for ±1, shift-click for ±10, or type a value.",
+
+  "gui.nsp.device.filter_mode": "Filter mode",
+  "gui.nsp.device.filter_mode.allow": "Allow listed",
+  "gui.nsp.device.filter_mode.allow.help.importer": "Only the listed items and fluids are imported. An empty list imports everything.",
+  "gui.nsp.device.filter_mode.allow.help.exporter": "Exports the listed items and fluids. Nothing is exported while the list is empty.",
+  "gui.nsp.device.filter_mode.block": "Block listed",
+  "gui.nsp.device.filter_mode.block.help.importer": "Imports everything except the listed items and fluids.",
+  "gui.nsp.device.filter_mode.block.help.exporter": "Exports everything except the listed items and fluids. This can empty your whole network into the target.",
+
+  "gui.nsp.device.resource_mode": "Resource type",
+  "gui.nsp.device.resource_mode.both": "Items and fluids",
+  "gui.nsp.device.resource_mode.both.help": "Handles both items and fluids.",
+  "gui.nsp.device.resource_mode.items": "Items only",
+  "gui.nsp.device.resource_mode.items.help": "Handles items only. Fluids are ignored.",
+  "gui.nsp.device.resource_mode.fluids": "Fluids only",
+  "gui.nsp.device.resource_mode.fluids.help": "Handles fluids only. Items are ignored.",
+
+  "gui.nsp.device.redstone": "Redstone mode",
+  "gui.nsp.device.redstone.ignored": "Ignored",
+  "gui.nsp.device.redstone.ignored.help": "Always active, whether powered or not.",
+  "gui.nsp.device.redstone.required": "Signal required",
+  "gui.nsp.device.redstone.required.help": "Only active while powered by redstone.",
+
+  "gui.nsp.device.export_mode": "Scheduling mode",
+  "gui.nsp.device.export_mode.fill_first": "Fill first",
+  "gui.nsp.device.export_mode.fill_first.help": "Always starts at the first filter slot and only moves on when it can't export any more of it.",
+  "gui.nsp.device.export_mode.round_robin": "Round robin",
+  "gui.nsp.device.export_mode.round_robin.help": "Starts one filter slot further along each operation, so every listed item gets a turn.",
+  "gui.nsp.device.export_mode.random": "Random",
+  "gui.nsp.device.export_mode.random.help": "Works through the filter slots in a random order each operation.",
+
+  "gui.nsp.device.filter_slot": "Filter slot",
+  "gui.nsp.device.filter_slot.empty": "Empty",
+  "gui.nsp.device.filter_slot.help": "Left-click with an item to filter it, or right-click with a bucket or tank to filter its fluid. You can also shift-click items in your inventory or drag them in from JEI.",
+  "gui.nsp.device.filter_slot.clear": "Click with an empty hand to clear"
 }

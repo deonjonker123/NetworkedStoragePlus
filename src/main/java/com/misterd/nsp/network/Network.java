@@ -10,11 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class Network implements StorageCollector {
     private final UUID id;
@@ -22,6 +18,7 @@ public class Network implements StorageCollector {
     private final StorageList<ItemResource> items = new StorageList<>();
     private final StorageList<FluidResource> fluids = new StorageList<>();
     private final List<NetworkTicker> tickers = new ArrayList<>();
+    private final Set<BlockPos> storageTargets = new HashSet<>();
     private Set<BlockPos> nodes = Set.of();
     private int[] counts = new int[NodeKind.values().length];
     private LongSet chunks = LongSets.EMPTY_SET;
@@ -96,6 +93,7 @@ public class Network implements StorageCollector {
         items.clear();
         fluids.clear();
         tickers.clear();
+        storageTargets.clear();
     }
 
     void sortStorages() {
@@ -121,6 +119,14 @@ public class Network implements StorageCollector {
 
     public void addTicker(NetworkTicker ticker) {
         tickers.add(ticker);
+    }
+
+    public void addStorageTarget(BlockPos pos) {
+        storageTargets.add(pos);
+    }
+
+    public boolean isStorageTarget(BlockPos pos) {
+        return storageTargets.contains(pos);
     }
 
     public void tick(ServerLevel level) {

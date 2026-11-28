@@ -3,14 +3,14 @@
   "category": "misc",
   "key": {
     "A": "nsp:nexium_alloy_ingot",
-    "C": "nsp:network_casing",
     "G": "#c:glass_panes",
-    "L": "nsp:logic_chip"
+    "K": "nsp:cable",
+    "S": "nsp:nexium_shard"
   },
   "pattern": [
     "GGG",
-    "LCL",
-    "AAA"
+    "ASA",
+    "AKA"
   ],
   "result": {
     "id": "nsp:terminal"

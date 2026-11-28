@@ -3,10 +3,12 @@ package com.misterd.nsp.datagen.custom;
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.block.custom.ConnectableBlock;
+import com.misterd.nsp.block.custom.DeviceCableBlock;
 import com.misterd.nsp.item.NSPItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
@@ -37,11 +39,15 @@ public class NSPModelProvider extends ModelProvider {
 
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        machine(blockModels, NSPBlocks.CONTROLLER.get(), "controller_front", "controller_side");
-        machine(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front", "casing");
-        machine(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "terminal_crafting_front", "casing");
+        blockModels.createTrivialCube(NSPBlocks.CONTROLLER.get());
+        terminal(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front");
+        terminal(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "crafting_terminal_front");
 
         cable(blockModels, NSPBlocks.CABLE.get());
+        deviceCable(blockModels, NSPBlocks.LINK_CABLE.get(), "link_cable");
+        deviceCable(blockModels, NSPBlocks.IMPORT_CABLE.get(), "import_cable");
+        deviceCable(blockModels, NSPBlocks.FILTERED_IMPORT_CABLE.get(), "filtered_import_cable");
+        deviceCable(blockModels, NSPBlocks.EXPORT_CABLE.get(), "export_cable");
 
         blockModels.createTrivialCube(NSPBlocks.NEXIUM_BLOCK.get());
         blockModels.createTrivialCube(NSPBlocks.NEXIUM_ALLOY_BLOCK.get());
@@ -52,18 +58,24 @@ public class NSPModelProvider extends ModelProvider {
         cluster(blockModels, NSPBlocks.NEXIUM_CLUSTER.get());
 
         List<Item> flatItems = List.of(
-                NSPItems.NEXIUM_SHARD.get(), NSPItems.NEXIUM_ALLOY_INGOT.get(), NSPItems.NETWORK_CASING.get(), NSPItems.LOGIC_CHIP.get());
+                NSPItems.NEXIUM_SHARD.get(), NSPItems.NEXIUM_ALLOY_INGOT.get(),
+                NSPItems.SPEED_UPGRADE.get(), NSPItems.STACK_UPGRADE.get(), NSPItems.WIRELESS_RANGE_CARD.get(),
+                NSPItems.WIRELESS_TERMINAL.get(), NSPItems.WIRELESS_CRAFTING_TERMINAL.get());
         for (Item item : flatItems) {
             itemModels.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
     }
 
-    private void machine(BlockModelGenerators blockModels, Block block, String front, String side) {
+    private void terminal(BlockModelGenerators blockModels, Block block, String front) {
         TextureMapping textures = new TextureMapping()
-                .put(TextureSlot.FRONT, texture(front))
-                .put(TextureSlot.SIDE, texture(side))
-                .put(TextureSlot.TOP, texture("casing"));
-        Identifier model = ModelTemplates.CUBE_ORIENTABLE.create(block, textures, blockModels.modelOutput);
+                .put(TextureSlot.NORTH, texture(front))
+                .put(TextureSlot.SOUTH, texture("back"))
+                .put(TextureSlot.EAST, texture("side"))
+                .put(TextureSlot.WEST, texture("side"))
+                .put(TextureSlot.UP, texture("top"))
+                .put(TextureSlot.DOWN, texture("bottom"))
+                .put(TextureSlot.PARTICLE, texture("side"));
+        Identifier model = ModelTemplates.CUBE.create(block, textures, blockModels.modelOutput);
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blockModels.registerSimpleItemModel(block, model);
@@ -72,23 +84,37 @@ public class NSPModelProvider extends ModelProvider {
     private void cable(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block)
                 .with(BlockModelGenerators.plainVariant(location("cable_core")));
-        arms(generator);
+        arms(generator, "cable_arm");
         blockModels.blockStateOutput.accept(generator);
         blockModels.registerSimpleItemModel(block, location("cable"));
     }
 
-    private void arms(MultiPartGenerator generator) {
+    private void deviceCable(BlockModelGenerators blockModels, Block block, String name) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block)
+                .with(BlockModelGenerators.plainVariant(location(name + "_core")));
         for (Direction direction : Direction.values()) {
-            generator.with(BlockModelGenerators.condition().term(ConnectableBlock.CONNECTIONS.get(direction), true),
-                    BlockModelGenerators.plainVariant(location("cable_arm")).with(switch (direction) {
-                        case NORTH -> BlockModelGenerators.NOP;
-                        case EAST -> BlockModelGenerators.Y_ROT_90;
-                        case SOUTH -> BlockModelGenerators.Y_ROT_180;
-                        case WEST -> BlockModelGenerators.Y_ROT_270;
-                        case UP -> BlockModelGenerators.X_ROT_270;
-                        case DOWN -> BlockModelGenerators.X_ROT_90;
-                    }));
+            generator.with(BlockModelGenerators.condition().term(DeviceCableBlock.FACING, direction), arm("_cable_arm", direction));
         }
+        arms(generator, "_cable_arm");
+        blockModels.blockStateOutput.accept(generator);
+        blockModels.registerSimpleItemModel(block, location(name));
+    }
+
+    private void arms(MultiPartGenerator generator, String model) {
+        for (Direction direction : Direction.values()) {
+            generator.with(BlockModelGenerators.condition().term(ConnectableBlock.CONNECTIONS.get(direction), true), arm(model, direction));
+        }
+    }
+
+    private static MultiVariant arm(String model, Direction direction) {
+        return BlockModelGenerators.plainVariant(location(model)).with(switch (direction) {
+            case NORTH -> BlockModelGenerators.NOP;
+            case EAST -> BlockModelGenerators.Y_ROT_90;
+            case SOUTH -> BlockModelGenerators.Y_ROT_180;
+            case WEST -> BlockModelGenerators.Y_ROT_270;
+            case UP -> BlockModelGenerators.X_ROT_270;
+            case DOWN -> BlockModelGenerators.X_ROT_90;
+        });
     }
 
     private void cluster(BlockModelGenerators blockModels, Block block) {

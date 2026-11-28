@@ -2,7 +2,7 @@ package com.misterd.nsp.blockentity;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
-import com.misterd.nsp.blockentity.custom.ControllerBlockEntity;
+import com.misterd.nsp.blockentity.custom.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -16,6 +16,14 @@ public class NSPBlockEntities {
 
     public static final Supplier<BlockEntityType<ControllerBlockEntity>> CONTROLLER_BE = BLOCK_ENTITIES.register("controller_be",
             () -> new BlockEntityType<>(ControllerBlockEntity::new, NSPBlocks.CONTROLLER.get()));
+    public static final Supplier<BlockEntityType<LinkCableBlockEntity>> LINK_CABLE_BE = BLOCK_ENTITIES.register("link_cable_be",
+            () -> new BlockEntityType<>(LinkCableBlockEntity::new, NSPBlocks.LINK_CABLE.get()));
+    public static final Supplier<BlockEntityType<ImportCableBlockEntity>> IMPORT_CABLE_BE = BLOCK_ENTITIES.register("import_cable_be",
+            () -> new BlockEntityType<>(ImportCableBlockEntity::new, NSPBlocks.IMPORT_CABLE.get()));
+    public static final Supplier<BlockEntityType<FilteredImportCableBlockEntity>> FILTERED_IMPORT_CABLE_BE = BLOCK_ENTITIES.register("filtered_import_cable_be",
+            () -> new BlockEntityType<>(FilteredImportCableBlockEntity::new, NSPBlocks.FILTERED_IMPORT_CABLE.get()));
+    public static final Supplier<BlockEntityType<ExportCableBlockEntity>> EXPORT_CABLE_BE = BLOCK_ENTITIES.register("export_cable_be",
+            () -> new BlockEntityType<>(ExportCableBlockEntity::new, NSPBlocks.EXPORT_CABLE.get()));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

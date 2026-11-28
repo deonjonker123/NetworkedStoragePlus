@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nsp:item/network_casing"
+    "layer0": "nsp:item/wireless_crafting_terminal"
   }
 }

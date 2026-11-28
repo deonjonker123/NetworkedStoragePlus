@@ -30,10 +30,9 @@ import java.util.Map;
 
 public abstract class ConnectableBlock extends Block implements NetworkNode {
     public static final Map<Direction, BooleanProperty> CONNECTIONS = PipeBlock.PROPERTY_BY_DIRECTION;
-    private static final Map<Direction, VoxelShape> ARMS = ShapeUtil.allDirections(Block.box(6, 6, 0, 10, 10, 5));
     private final Map<BlockState, VoxelShape> shapes;
 
-    protected ConnectableBlock(VoxelShape body, Properties properties) {
+    protected ConnectableBlock(VoxelShape body, VoxelShape arm, Properties properties) {
         super(properties);
         BlockState state = stateDefinition.any();
         for (BooleanProperty property : CONNECTIONS.values()) {
@@ -41,12 +40,13 @@ public abstract class ConnectableBlock extends Block implements NetworkNode {
         }
         registerDefaultState(state);
         Map<Direction, VoxelShape> bodies = ShapeUtil.allDirections(body);
+        Map<Direction, VoxelShape> arms = ShapeUtil.allDirections(arm);
         ImmutableMap.Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
         for (BlockState possible : stateDefinition.getPossibleStates()) {
             VoxelShape shape = bodies.get(bodyFacing(possible));
             for (Direction direction : Direction.values()) {
                 if (possible.getValue(CONNECTIONS.get(direction))) {
-                    shape = Shapes.or(shape, ARMS.get(direction));
+                    shape = Shapes.or(shape, arms.get(direction));
                 }
             }
             builder.put(possible, shape.optimize());

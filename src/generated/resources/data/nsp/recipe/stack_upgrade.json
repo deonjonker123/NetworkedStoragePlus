@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "C": "#c:chests",
+    "N": "nsp:nexium_block"
+  },
+  "pattern": [
+    "CAC",
+    "ANA",
+    "CAC"
+  ],
+  "result": {
+    "id": "nsp:stack_upgrade"
+  }
+}

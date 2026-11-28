@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "front": "nsp:block/controller_front",
-    "side": "nsp:block/controller_side",
-    "top": "nsp:block/casing"
+    "all": "nsp:block/controller"
   }
 }

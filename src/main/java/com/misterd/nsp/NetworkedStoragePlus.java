@@ -2,6 +2,7 @@ package com.misterd.nsp;
 
 import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.blockentity.NSPBlockEntities;
+import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.config.NSPClientConfig;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.gui.NSPMenuTypes;
@@ -32,6 +33,7 @@ public class NetworkedStoragePlus {
         NSPCreativeTab.register(modEventBus);
         NSPBlockEntities.register(modEventBus);
         NSPMenuTypes.register(modEventBus);
+        NSPDataComponents.register(modEventBus);
     }
 
     @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
@@ -41,6 +43,7 @@ public class NetworkedStoragePlus {
             event.register(NSPMenuTypes.CONTROLLER_MENU.get(), ControllerScreen::new);
             event.register(NSPMenuTypes.TERMINAL_MENU.get(), TerminalScreen<TerminalMenu>::new);
             event.register(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), CraftingTerminalScreen::new);
+            event.register(NSPMenuTypes.DEVICE_MENU.get(), DeviceScreen::new);
         }
 
         @SubscribeEvent

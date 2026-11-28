@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nsp:link_cable",
+    "minecraft:dropper",
+    "nsp:nexium_shard"
+  ],
+  "result": {
+    "id": "nsp:export_cable"
+  }
+}
