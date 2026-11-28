@@ -2,7 +2,7 @@
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"particle": "nsp:cable"
+		"particle": "nsp:block/cable"
 	},
 	"elements": [
 		{
