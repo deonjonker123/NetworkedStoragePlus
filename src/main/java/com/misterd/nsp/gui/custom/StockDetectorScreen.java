@@ -51,9 +51,9 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
     private static final int INCREASE_X = 136;
     private static final int INCREASE_U = 36;
     private static final int BOX_X = 44;
-    private static final int BOX_Y = 11;
-    private static final int BOX_WIDTH = 88;
-    private static final int BOX_HEIGHT = 10;
+    private static final int BOX_Y = 12;
+    private static final int BOX_WIDTH = 90;
+    private static final int BOX_HEIGHT = 12;
     private static final int BOX_BG_X = 43;
     private static final int BOX_BG_Y = 10;
     private static final int BOX_U = 130;
