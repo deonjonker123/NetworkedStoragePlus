@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "nsp:block/stock_detector_side",
+    "east": "nsp:block/stock_detector_side",
+    "north": "nsp:block/stock_detector_front",
+    "particle": "nsp:block/stock_detector_side",
+    "south": "nsp:block/stock_detector_side",
+    "up": "nsp:block/stock_detector_side",
+    "west": "nsp:block/stock_detector_side"
+  }
+}

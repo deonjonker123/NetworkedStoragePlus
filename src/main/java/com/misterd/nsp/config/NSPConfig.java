@@ -13,6 +13,7 @@ public final class NSPConfig {
     public static final ModConfigSpec.IntValue STACK_UPGRADE_FLUID;
     public static final ModConfigSpec.IntValue WIRELESS_BASE_RANGE;
     public static final ModConfigSpec.IntValue WIRELESS_RANGE_PER_CARD;
+    public static final ModConfigSpec.IntValue STOCK_DETECTOR_INTERVAL;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -51,6 +52,11 @@ public final class NSPConfig {
                 .comment("Wireless range in blocks per range card")
                 .defineInRange("rangePerCard", 64, 0, 100000);
         builder.pop();
+        builder.push("stockDetector");
+        STOCK_DETECTOR_INTERVAL = builder
+                .comment("Ticks between stock detector checks")
+                .defineInRange("checkInterval", 20, 1, 1200);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -88,5 +94,9 @@ public final class NSPConfig {
 
     public static int wirelessRangePerCard() {
         return SPEC.isLoaded() ? WIRELESS_RANGE_PER_CARD.get() : 64;
+    }
+
+    public static int stockDetectorInterval() {
+        return SPEC.isLoaded() ? STOCK_DETECTOR_INTERVAL.get() : 20;
     }
 }

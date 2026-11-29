@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "C": "minecraft:comparator",
+    "L": "nsp:link_cable",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "ALA",
+    "RCR",
+    "ALA"
+  ],
+  "result": {
+    "id": "nsp:stock_detector"
+  }
+}

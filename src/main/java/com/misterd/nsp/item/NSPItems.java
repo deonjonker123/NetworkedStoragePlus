@@ -37,6 +37,7 @@ public class NSPItems {
     public static final DeferredItem<BlockItem> IMPORT_CABLE = ITEMS.registerSimpleBlockItem(NSPBlocks.IMPORT_CABLE);
     public static final DeferredItem<BlockItem> FILTERED_IMPORT_CABLE = ITEMS.registerSimpleBlockItem(NSPBlocks.FILTERED_IMPORT_CABLE);
     public static final DeferredItem<BlockItem> EXPORT_CABLE = ITEMS.registerSimpleBlockItem(NSPBlocks.EXPORT_CABLE);
+    public static final DeferredItem<BlockItem> STOCK_DETECTOR = ITEMS.registerSimpleBlockItem(NSPBlocks.STOCK_DETECTOR);
     public static final DeferredItem<BlockItem> NEXIUM_BLOCK = ITEMS.registerSimpleBlockItem(NSPBlocks.NEXIUM_BLOCK);
     public static final DeferredItem<BlockItem> NEXIUM_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem(NSPBlocks.NEXIUM_ALLOY_BLOCK);
     public static final DeferredItem<BlockItem> BUDDING_NEXIUM = ITEMS.registerSimpleBlockItem(NSPBlocks.BUDDING_NEXIUM);

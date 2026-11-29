@@ -8,6 +8,7 @@
     "nsp:import_cable",
     "nsp:filtered_import_cable",
     "nsp:export_cable",
+    "nsp:stock_detector",
     "nsp:nexium_block",
     "nsp:nexium_alloy_block",
     "nsp:budding_nexium",

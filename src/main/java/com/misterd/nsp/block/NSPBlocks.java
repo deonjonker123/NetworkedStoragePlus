@@ -45,6 +45,9 @@ public class NSPBlocks {
     public static final DeferredBlock<ExportCableBlock> EXPORT_CABLE = registerBlock("export_cable",
             id -> new ExportCableBlock(part(id, 0.5F)));
 
+    public static final DeferredBlock<StockDetectorBlock> STOCK_DETECTOR = registerBlock("stock_detector",
+            id -> new StockDetectorBlock(machine(id)));
+
     public static final DeferredBlock<Block> NEXIUM_ALLOY_BLOCK = registerBlock("nexium_alloy_block",
             id -> new Block(BlockBehaviour.Properties.of()
                     .setId(key(id))

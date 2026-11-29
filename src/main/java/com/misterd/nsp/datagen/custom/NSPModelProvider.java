@@ -4,6 +4,7 @@ import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.block.custom.ConnectableBlock;
 import com.misterd.nsp.block.custom.DeviceCableBlock;
+import com.misterd.nsp.block.custom.StockDetectorBlock;
 import com.misterd.nsp.item.NSPItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -42,6 +43,7 @@ public class NSPModelProvider extends ModelProvider {
         blockModels.createTrivialCube(NSPBlocks.CONTROLLER.get());
         terminal(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front");
         terminal(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "crafting_terminal_front");
+        stockDetector(blockModels, NSPBlocks.STOCK_DETECTOR.get());
 
         cable(blockModels, NSPBlocks.CABLE.get());
         deviceCable(blockModels, NSPBlocks.LINK_CABLE.get(), "link_cable");
@@ -64,6 +66,27 @@ public class NSPModelProvider extends ModelProvider {
         for (Item item : flatItems) {
             itemModels.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
+    }
+
+    private void stockDetector(BlockModelGenerators blockModels, Block block) {
+        Identifier off = ModelTemplates.CUBE.create(block, frontAndSides("stock_detector_front", "stock_detector_side"), blockModels.modelOutput);
+        Identifier on = ModelTemplates.CUBE.createWithSuffix(block, "_on", frontAndSides("stock_detector_front_on", "stock_detector_side_on"), blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(BlockModelGenerators.createBooleanModelDispatch(StockDetectorBlock.POWERED, BlockModelGenerators.plainVariant(on), BlockModelGenerators.plainVariant(off)))
+                .with(BlockModelGenerators.ROTATION_FACING));
+        blockModels.registerSimpleItemModel(block, off);
+    }
+
+    private static TextureMapping frontAndSides(String front, String side) {
+        Material sideTexture = texture(side);
+        return new TextureMapping()
+                .put(TextureSlot.NORTH, texture(front))
+                .put(TextureSlot.SOUTH, sideTexture)
+                .put(TextureSlot.EAST, sideTexture)
+                .put(TextureSlot.WEST, sideTexture)
+                .put(TextureSlot.UP, sideTexture)
+                .put(TextureSlot.DOWN, sideTexture)
+                .put(TextureSlot.PARTICLE, sideTexture);
     }
 
     private void terminal(BlockModelGenerators blockModels, Block block, String front) {

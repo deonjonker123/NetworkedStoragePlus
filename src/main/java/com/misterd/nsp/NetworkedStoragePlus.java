@@ -48,6 +48,7 @@ public class NetworkedStoragePlus {
             event.register(NSPMenuTypes.TERMINAL_MENU.get(), TerminalScreen<TerminalMenu>::new);
             event.register(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), CraftingTerminalScreen::new);
             event.register(NSPMenuTypes.DEVICE_MENU.get(), DeviceScreen::new);
+            event.register(NSPMenuTypes.STOCK_DETECTOR_MENU.get(), StockDetectorScreen::new);
         }
 
         @SubscribeEvent

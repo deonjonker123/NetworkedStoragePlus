@@ -48,7 +48,7 @@ public class DeviceGhostHandler implements IGhostIngredientHandler<DeviceScreen>
     public void onComplete() {
     }
 
-    private static @Nullable GridKey keyOf(ITypedIngredient<?> ingredient) {
+    static @Nullable GridKey keyOf(ITypedIngredient<?> ingredient) {
         Optional<ItemStack> item = ingredient.getIngredient(VanillaTypes.ITEM_STACK);
         if (item.isPresent()) {
             return new GridKey.ItemKey(ItemResource.of(item.get()));

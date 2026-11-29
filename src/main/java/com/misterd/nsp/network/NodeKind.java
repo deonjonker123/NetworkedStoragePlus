@@ -8,6 +8,7 @@ import com.misterd.nsp.block.custom.ExportCableBlock;
 import com.misterd.nsp.block.custom.FilteredImportCableBlock;
 import com.misterd.nsp.block.custom.ImportCableBlock;
 import com.misterd.nsp.block.custom.LinkCableBlock;
+import com.misterd.nsp.block.custom.StockDetectorBlock;
 import com.misterd.nsp.block.custom.TerminalBlock;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -24,9 +25,10 @@ public enum NodeKind {
     EXPORT_CABLE,
     TERMINAL,
     CRAFTING_TERMINAL,
+    STOCK_DETECTOR,
     OTHER;
 
-    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, LINK_CABLE, IMPORT_CABLE, FILTERED_IMPORT_CABLE, EXPORT_CABLE, CABLE);
+    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, LINK_CABLE, IMPORT_CABLE, FILTERED_IMPORT_CABLE, EXPORT_CABLE, STOCK_DETECTOR, CABLE);
 
     public static NodeKind of(Block block) {
         if (block instanceof ControllerBlock) {
@@ -53,6 +55,9 @@ public enum NodeKind {
         if (block instanceof TerminalBlock) {
             return TERMINAL;
         }
+        if (block instanceof StockDetectorBlock) {
+            return STOCK_DETECTOR;
+        }
         return OTHER;
     }
 
@@ -66,6 +71,7 @@ public enum NodeKind {
             case EXPORT_CABLE -> NSPBlocks.EXPORT_CABLE.get();
             case TERMINAL -> NSPBlocks.TERMINAL.get();
             case CRAFTING_TERMINAL -> NSPBlocks.CRAFTING_TERMINAL.get();
+            case STOCK_DETECTOR -> NSPBlocks.STOCK_DETECTOR.get();
             case OTHER -> null;
         };
     }

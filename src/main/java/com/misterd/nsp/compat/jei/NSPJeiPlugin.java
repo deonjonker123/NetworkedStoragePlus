@@ -4,6 +4,7 @@ import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.config.NSPCommonConfig;
 import com.misterd.nsp.gui.custom.CraftingTerminalScreen;
 import com.misterd.nsp.gui.custom.DeviceScreen;
+import com.misterd.nsp.gui.custom.StockDetectorScreen;
 import com.misterd.nsp.gui.custom.TerminalScreen;
 import com.misterd.nsp.item.NSPItems;
 import mezz.jei.api.IModPlugin;
@@ -81,5 +82,6 @@ public class NSPJeiPlugin implements IModPlugin {
                 return screen.getExtraAreas();
             }
         });
+        registration.addGhostIngredientHandler(StockDetectorScreen.class, new StockDetectorGhostHandler());
     }
 }

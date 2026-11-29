@@ -3,6 +3,7 @@ package com.misterd.nsp.packet;
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.misterd.nsp.gui.custom.DeviceMenu;
+import com.misterd.nsp.gui.custom.StockDetectorMenu;
 import com.misterd.nsp.gui.custom.TerminalMenu;
 import com.misterd.nsp.item.custom.WirelessTerminalItem;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +34,16 @@ public class NSPPayloads {
         registrar.playToServer(DeviceFilterPayload.TYPE, DeviceFilterPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player().containerMenu instanceof DeviceMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
                 menu.setFilter(payload.slot(), payload.key().orElse(null));
+            }
+        });
+        registrar.playToServer(StockDetectorKeyPayload.TYPE, StockDetectorKeyPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof StockDetectorMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
+                menu.setKey(payload.key().orElse(null));
+            }
+        });
+        registrar.playToServer(StockDetectorAmountPayload.TYPE, StockDetectorAmountPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof StockDetectorMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
+                menu.setThreshold(payload.amount());
             }
         });
         registrar.playToServer(OpenWirelessTerminalPayload.TYPE, OpenWirelessTerminalPayload.STREAM_CODEC, (payload, context) ->

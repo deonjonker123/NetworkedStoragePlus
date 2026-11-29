@@ -24,6 +24,7 @@ public class NSPBlockTagProvider extends BlockTagsProvider {
                 .add(NSPBlocks.IMPORT_CABLE.get())
                 .add(NSPBlocks.FILTERED_IMPORT_CABLE.get())
                 .add(NSPBlocks.EXPORT_CABLE.get())
+                .add(NSPBlocks.STOCK_DETECTOR.get())
                 .add(NSPBlocks.NEXIUM_BLOCK.get())
                 .add(NSPBlocks.NEXIUM_ALLOY_BLOCK.get())
                 .add(NSPBlocks.BUDDING_NEXIUM.get())

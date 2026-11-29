@@ -112,6 +112,17 @@ public class NSPRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_link_cable", has(NSPBlocks.LINK_CABLE.get()))
                 .save(output);
 
+        shaped(RecipeCategory.MISC, NSPBlocks.STOCK_DETECTOR.get())
+                .pattern("ALA")
+                .pattern("RCR")
+                .pattern("ALA")
+                .define('A', alloy)
+                .define('L', NSPBlocks.LINK_CABLE.get())
+                .define('R', Items.REDSTONE)
+                .define('C', Items.COMPARATOR)
+                .unlockedBy("has_link_cable", has(NSPBlocks.LINK_CABLE.get()))
+                .save(output);
+
         shaped(RecipeCategory.MISC, NSPBlocks.CONTROLLER.get())
                 .pattern("QCQ")
                 .pattern("CAC")

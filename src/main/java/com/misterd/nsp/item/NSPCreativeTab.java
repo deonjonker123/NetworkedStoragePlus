@@ -27,6 +27,7 @@ public class NSPCreativeTab {
                         output.accept(NSPBlocks.IMPORT_CABLE);
                         output.accept(NSPBlocks.FILTERED_IMPORT_CABLE);
                         output.accept(NSPBlocks.EXPORT_CABLE);
+                        output.accept(NSPBlocks.STOCK_DETECTOR);
 
                         output.accept(NSPItems.WIRELESS_TERMINAL);
                         output.accept(NSPItems.WIRELESS_CRAFTING_TERMINAL);

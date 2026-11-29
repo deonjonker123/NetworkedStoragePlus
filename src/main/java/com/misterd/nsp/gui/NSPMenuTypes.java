@@ -20,6 +20,8 @@ public class NSPMenuTypes {
             () -> IMenuTypeExtension.create(CraftingTerminalMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<DeviceMenu>> DEVICE_MENU = MENUS.register("device_menu",
             () -> IMenuTypeExtension.create(DeviceMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<StockDetectorMenu>> STOCK_DETECTOR_MENU = MENUS.register("stock_detector_menu",
+            () -> IMenuTypeExtension.create(StockDetectorMenu::new));
 
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
