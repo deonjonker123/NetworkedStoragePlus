@@ -45,7 +45,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private static final int FILTER_X = 8;
     private static final int FILTER_Y = 28;
     private static final int MODE_SIZE = 16;
-    private static final int MODE_Y = 8;
+    private static final int MODE_Y = 7;
     private static final int FILTER_MODE_X = 116;
     private static final int RESOURCE_MODE_X = 134;
     private static final int REDSTONE_MODE_X = 152;
