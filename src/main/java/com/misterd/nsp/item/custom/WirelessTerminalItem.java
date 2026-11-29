@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -61,8 +63,8 @@ public class WirelessTerminalItem extends Item {
         }
         BlockPos pos = link.pos();
         player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> crafting
-                        ? new CraftingTerminalMenu(containerId, inventory, pos, true)
-                        : new TerminalMenu(containerId, inventory, pos, true), stack.getHoverName()),
+                        ? new CraftingTerminalMenu(containerId, inventory, link)
+                        : new TerminalMenu(containerId, inventory, link), stack.getHoverName()),
                 buf -> buf.writeBlockPos(pos));
         return true;
     }
@@ -116,20 +118,26 @@ public class WirelessTerminalItem extends Item {
         return Component.translatable("message.nsp.wireless.linked", coordinates(pos)).withStyle(ChatFormatting.GREEN);
     }
 
-    public static boolean inRange(Player player, BlockPos pos) {
+    public static boolean inRange(Player player, GlobalPos target) {
         return !find(player, stack -> {
             GlobalPos link = stack.get(NSPDataComponents.WIRELESS_LINK.get());
-            return stack.getItem() instanceof WirelessTerminalItem && link != null && link.pos().equals(pos) && check(player, link) == null;
+            return stack.getItem() instanceof WirelessTerminalItem && target.equals(link) && check(player, link) == null;
         }).isEmpty();
     }
 
     private static @Nullable Component check(Player player, GlobalPos link) {
-        Level level = player.level();
-        if (!level.dimension().equals(link.dimension())) {
-            return Component.translatable("message.nsp.wireless.other_dimension", dimension(link.dimension())).withStyle(ChatFormatting.GOLD);
+        boolean sameDimension = player.level().dimension().equals(link.dimension());
+        ControllerBlockEntity controller = controller(player, link);
+        if (controller == null) {
+            return sameDimension
+                    ? Component.translatable("message.nsp.wireless.not_found").withStyle(ChatFormatting.RED)
+                    : Component.translatable("message.nsp.wireless.other_dimension", dimension(link.dimension())).withStyle(ChatFormatting.GOLD);
         }
-        if (!level.isLoaded(link.pos()) || !(level.getBlockEntity(link.pos()) instanceof ControllerBlockEntity controller)) {
-            return Component.translatable("message.nsp.wireless.not_found").withStyle(ChatFormatting.RED);
+        if (controller.isUnlimited()) {
+            return null;
+        }
+        if (!sameDimension) {
+            return Component.translatable("message.nsp.wireless.other_dimension", dimension(link.dimension())).withStyle(ChatFormatting.GOLD);
         }
         int range = controller.range();
         double distance = Math.sqrt(player.distanceToSqr(Vec3.atCenterOf(link.pos())));
@@ -137,6 +145,15 @@ public class WirelessTerminalItem extends Item {
             return Component.translatable("message.nsp.wireless.out_of_range", number((int) Math.ceil(distance)), number(range)).withStyle(ChatFormatting.GOLD);
         }
         return null;
+    }
+
+    private static @Nullable ControllerBlockEntity controller(Player player, GlobalPos link) {
+        MinecraftServer server = player.level().getServer();
+        ServerLevel level = server == null ? null : server.getLevel(link.dimension());
+        if (level == null || !level.isLoaded(link.pos())) {
+            return null;
+        }
+        return level.getBlockEntity(link.pos()) instanceof ControllerBlockEntity controller ? controller : null;
     }
 
     private static Component coordinates(BlockPos pos) {

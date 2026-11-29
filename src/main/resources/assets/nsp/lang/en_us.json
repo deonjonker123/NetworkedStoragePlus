@@ -22,6 +22,7 @@
   "item.nsp.speed_upgrade": "Speed Upgrade",
   "item.nsp.stack_upgrade": "Stack Upgrade",
   "item.nsp.wireless_range_card": "Wireless Range Card",
+  "item.nsp.dimensional_range_card": "Dimensional Range Card",
   "item.nsp.wireless_terminal": "Wireless Terminal",
   "item.nsp.wireless_crafting_terminal": "Wireless Crafting Terminal",
 
@@ -48,6 +49,7 @@
   "gui.nsp.controller.usage": "%s%% of limit",
   "gui.nsp.controller.range": "Range",
   "gui.nsp.controller.range.value": "%s blocks",
+  "gui.nsp.controller.range.unlimited": "Unlimited",
 
   "gui.nsp.terminal.search": "Search",
   "gui.nsp.terminal.stored": "Stored: %s",
@@ -101,6 +103,10 @@
   "tooltip.nsp.upgrade.fits": "Fits in filtered import and export cables.",
   "tooltip.nsp.range_card": "Adds %s blocks of wireless range.",
   "tooltip.nsp.range_card.fits": "Fits in the controller. Up to a full stack.",
+  "tooltip.nsp.dimensional_card": "Unlimited wireless range, in every dimension.",
+  "tooltip.nsp.dimensional_card.chunks": "Keeps the network loaded while installed.",
+  "tooltip.nsp.dimensional_card.fits": "Fits in the controller's card slot.",
+  "tooltip.nsp.dimensional_card.disabled": "Disabled in the config.",
   "tooltip.nsp.wireless.linked": "Linked",
   "tooltip.nsp.wireless.unlinked": "Not linked",
   "tooltip.nsp.wireless.location": "Controller at %s in %s",

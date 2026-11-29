@@ -1,10 +1,15 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "nsp:terminal",
-    "minecraft:crafting_table",
-    "nsp:nexium_shard"
+  "key": {
+    "A": "nsp:nexium_alloy_ingot",
+    "C": "minecraft:crafting_table",
+    "K": "nsp:terminal"
+  },
+  "pattern": [
+    "ACA",
+    "CKC",
+    "ACA"
   ],
   "result": {
     "id": "nsp:crafting_terminal"

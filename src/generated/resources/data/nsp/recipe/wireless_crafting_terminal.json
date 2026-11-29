@@ -4,7 +4,7 @@
   "ingredients": [
     "nsp:wireless_terminal",
     "minecraft:crafting_table",
-    "nsp:nexium_shard"
+    "nsp:nexium_alloy_ingot"
   ],
   "result": {
     "id": "nsp:wireless_crafting_terminal"

@@ -66,7 +66,7 @@ public class ControllerMenu extends AbstractContainerMenu {
         addInt(SIZE, () -> network() == null ? 0 : network().nodes().size());
         addInt(LIMIT, NSPConfig::maxNetworkSize);
         addInt(STATUS, () -> network() == null ? 0 : network().status().ordinal());
-        addInt(RANGE, () -> controller == null ? 0 : controller.range());
+        addInt(RANGE, () -> controller == null ? 0 : controller.isUnlimited() ? -1 : controller.range());
         for (NodeKind kind : NodeKind.values()) {
             addInt(KINDS + kind.ordinal(), () -> network() == null ? 0 : network().count(kind));
         }
@@ -127,7 +127,7 @@ public class ControllerMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 0, PLAYER_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (stack.is(NSPItems.WIRELESS_RANGE_CARD.get())) {
+        } else if (stack.is(NSPItems.WIRELESS_RANGE_CARD.get()) || stack.is(NSPItems.DIMENSIONAL_RANGE_CARD.get())) {
             if (!moveItemStackTo(stack, PLAYER_SLOTS, PLAYER_SLOTS + 1, false)) {
                 return ItemStack.EMPTY;
             }

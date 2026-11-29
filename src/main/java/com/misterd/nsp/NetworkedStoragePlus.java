@@ -4,6 +4,8 @@ import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.blockentity.NSPBlockEntities;
 import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.config.NSPClientConfig;
+import com.misterd.nsp.config.NSPCommonConfig;
+import com.misterd.nsp.config.NSPConditions;
 import com.misterd.nsp.config.NSPConfig;
 import com.misterd.nsp.gui.NSPMenuTypes;
 import com.misterd.nsp.gui.custom.*;
@@ -28,12 +30,14 @@ public class NetworkedStoragePlus {
     public NetworkedStoragePlus(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, NSPConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, NSPClientConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, NSPCommonConfig.SPEC);
         NSPItems.register(modEventBus);
         NSPBlocks.register(modEventBus);
         NSPCreativeTab.register(modEventBus);
         NSPBlockEntities.register(modEventBus);
         NSPMenuTypes.register(modEventBus);
         NSPDataComponents.register(modEventBus);
+        NSPConditions.register(modEventBus);
     }
 
     @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)

@@ -19,7 +19,7 @@ public final class NSPConfig {
         builder.push("network");
         MAX_NETWORK_SIZE = builder
                 .comment("Maximum number of blocks in one network, controller included")
-                .defineInRange("maxNetworkSize", 4096, 16, 65536);
+                .defineInRange("maxNetworkSize", 8192, 64, 65536);
         builder.pop();
         builder.push("cables");
         DEVICE_INTERVAL = builder
@@ -41,15 +41,15 @@ public final class NSPConfig {
                 .defineInRange("stackUpgradeItems", 64, 1, 4096);
         STACK_UPGRADE_FLUID = builder
                 .comment("Millibuckets moved per operation with a stack upgrade")
-                .defineInRange("stackUpgradeFluid", 64000, 1, 1000000);
+                .defineInRange("stackUpgradeFluid", 1000, 1, 1000000);
         builder.pop();
         builder.push("wireless");
         WIRELESS_BASE_RANGE = builder
                 .comment("Wireless terminal range in blocks without range cards")
                 .defineInRange("baseRange", 64, 0, 100000);
         WIRELESS_RANGE_PER_CARD = builder
-                .comment("Extra wireless range in blocks for each range card in the controller")
-                .defineInRange("rangePerCard", 16, 0, 100000);
+                .comment("Wireless range in blocks per range card")
+                .defineInRange("rangePerCard", 64, 0, 100000);
         builder.pop();
         SPEC = builder.build();
     }

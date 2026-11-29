@@ -3,15 +3,13 @@
   "category": "misc",
   "key": {
     "A": "nsp:nexium_alloy_ingot",
-    "D": "minecraft:diamond",
-    "K": "nsp:cable",
-    "N": "nsp:nexium_block",
-    "S": "nsp:nexium_shard"
+    "C": "nsp:cable",
+    "Q": "minecraft:quartz"
   },
   "pattern": [
-    "ASA",
-    "DND",
-    "AKA"
+    "QCQ",
+    "CAC",
+    "QCQ"
   ],
   "result": {
     "id": "nsp:controller"

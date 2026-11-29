@@ -1,5 +1,6 @@
 package com.misterd.nsp.item.custom;
 
+import com.misterd.nsp.config.NSPCommonConfig;
 import com.misterd.nsp.config.NSPConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,8 @@ public class UpgradeItem extends Item {
     public enum Kind {
         SPEED,
         STACK,
-        RANGE
+        RANGE,
+        DIMENSIONAL
     }
 
     private final Kind kind;
@@ -39,6 +41,17 @@ public class UpgradeItem extends Item {
             case RANGE -> {
                 builder.accept(Component.translatable("tooltip.nsp.range_card", value(NSPConfig.wirelessRangePerCard())).withStyle(ChatFormatting.GRAY));
                 builder.accept(Component.translatable("tooltip.nsp.range_card.fits").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            case DIMENSIONAL -> {
+                if (!NSPCommonConfig.dimensionalCardEnabled()) {
+                    builder.accept(Component.translatable("tooltip.nsp.dimensional_card.disabled").withStyle(ChatFormatting.RED));
+                    return;
+                }
+                builder.accept(Component.translatable("tooltip.nsp.dimensional_card").withStyle(ChatFormatting.LIGHT_PURPLE));
+                if (NSPCommonConfig.chunkLoadingEnabled()) {
+                    builder.accept(Component.translatable("tooltip.nsp.dimensional_card.chunks").withStyle(ChatFormatting.GRAY));
+                }
+                builder.accept(Component.translatable("tooltip.nsp.dimensional_card.fits").withStyle(ChatFormatting.DARK_GRAY));
             }
         }
     }

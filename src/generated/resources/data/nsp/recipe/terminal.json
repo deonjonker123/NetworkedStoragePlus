@@ -3,14 +3,13 @@
   "category": "misc",
   "key": {
     "A": "nsp:nexium_alloy_ingot",
-    "G": "#c:glass_panes",
-    "K": "nsp:cable",
-    "S": "nsp:nexium_shard"
+    "C": "nsp:cable",
+    "K": "minecraft:dropper"
   },
   "pattern": [
-    "GGG",
-    "ASA",
-    "AKA"
+    "ACA",
+    "CKC",
+    "ACA"
   ],
   "result": {
     "id": "nsp:terminal"

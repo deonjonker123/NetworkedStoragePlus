@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_nexium_block": {
+    "has_nexium_alloy_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "nsp:nexium_block"
+            "items": "nsp:nexium_alloy_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_nexium_block"
+      "has_nexium_alloy_ingot"
     ]
   ],
   "rewards": {

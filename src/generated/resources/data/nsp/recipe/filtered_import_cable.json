@@ -3,8 +3,7 @@
   "category": "misc",
   "ingredients": [
     "nsp:import_cable",
-    "minecraft:comparator",
-    "nsp:nexium_shard"
+    "minecraft:comparator"
   ],
   "result": {
     "id": "nsp:filtered_import_cable"

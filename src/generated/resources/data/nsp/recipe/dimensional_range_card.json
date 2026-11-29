@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nsp:dimensional_card_enabled"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "nsp:nexium_alloy_block",
+    "N": "minecraft:nether_star",
+    "R": "nsp:wireless_range_card"
+  },
+  "pattern": [
+    "RBR",
+    "BNB",
+    "RBR"
+  ],
+  "result": {
+    "id": "nsp:dimensional_range_card"
+  }
+}

@@ -2,6 +2,7 @@ package com.misterd.nsp.item;
 
 import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.block.NSPBlocks;
+import com.misterd.nsp.config.NSPCommonConfig;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -30,6 +31,9 @@ public class NSPCreativeTab {
                         output.accept(NSPItems.WIRELESS_TERMINAL);
                         output.accept(NSPItems.WIRELESS_CRAFTING_TERMINAL);
                         output.accept(NSPItems.WIRELESS_RANGE_CARD);
+                        if (NSPCommonConfig.dimensionalCardEnabled()) {
+                            output.accept(NSPItems.DIMENSIONAL_RANGE_CARD);
+                        }
                         output.accept(NSPItems.SPEED_UPGRADE);
                         output.accept(NSPItems.STACK_UPGRADE);
 

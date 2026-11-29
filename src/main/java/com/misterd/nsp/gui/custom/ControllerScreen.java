@@ -79,7 +79,10 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
         NetworkStatus status = menu.status();
         row(graphics, 0, "gui.nsp.controller.status", Component.translatable(status.translationKey()), status == NetworkStatus.ONLINE ? ONLINE_COLOR : WARNING_COLOR);
         row(graphics, 1, "gui.nsp.controller.blocks", Component.literal(String.format("%,d / %,d", menu.size(), menu.limit())), VALUE_COLOR);
-        row(graphics, 2, "gui.nsp.controller.range", Component.translatable("gui.nsp.controller.range.value", String.format("%,d", menu.range())), VALUE_COLOR);
+        Component range = menu.range() < 0
+                ? Component.translatable("gui.nsp.controller.range.unlimited")
+                : Component.translatable("gui.nsp.controller.range.value", String.format("%,d", menu.range()));
+        row(graphics, 2, "gui.nsp.controller.range", range, menu.range() < 0 ? ONLINE_COLOR : VALUE_COLOR);
         List<NodeKind> kinds = visibleKinds();
         for (int i = 0; i < kinds.size(); i++) {
             NodeKind kind = kinds.get(i);

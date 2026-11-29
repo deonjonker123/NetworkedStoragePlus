@@ -3,16 +3,15 @@
   "category": "misc",
   "key": {
     "A": "nsp:nexium_alloy_ingot",
-    "K": "nsp:cable",
-    "S": "nsp:nexium_shard"
+    "K": "nsp:cable"
   },
   "pattern": [
-    " S ",
+    "KKK",
     "KAK",
-    " K "
+    "KKK"
   ],
   "result": {
-    "count": 4,
+    "count": 8,
     "id": "nsp:link_cable"
   }
 }

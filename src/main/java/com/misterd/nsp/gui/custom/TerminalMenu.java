@@ -10,7 +10,9 @@ import com.misterd.nsp.terminal.GridEntry;
 import com.misterd.nsp.terminal.GridKey;
 import com.misterd.nsp.terminal.TerminalAction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,6 +22,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -48,7 +51,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     protected final Player player;
     private final BlockPos pos;
     private final ContainerLevelAccess access;
-    private final boolean wireless;
+    private final @Nullable ResourceKey<Level> wirelessDimension;
     private final Map<GridKey, Long> contents = new LinkedHashMap<>();
     private int revision;
     private long lastSync = Long.MIN_VALUE;
@@ -60,19 +63,19 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     public TerminalMenu(int containerId, Inventory inventory, BlockPos pos) {
-        this(containerId, inventory, pos, false);
+        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, pos, null);
     }
 
-    public TerminalMenu(int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
-        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, pos, wireless);
+    public TerminalMenu(int containerId, Inventory inventory, GlobalPos link) {
+        this(NSPMenuTypes.TERMINAL_MENU.get(), containerId, inventory, link.pos(), link.dimension());
     }
 
-    protected TerminalMenu(MenuType<?> type, int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
+    protected TerminalMenu(MenuType<?> type, int containerId, Inventory inventory, BlockPos pos, @Nullable ResourceKey<Level> wirelessDimension) {
         super(type, containerId);
         this.player = inventory.player;
         this.pos = pos.immutable();
         this.access = ContainerLevelAccess.create(player.level(), this.pos);
-        this.wireless = wireless;
+        this.wirelessDimension = wirelessDimension;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * SLOT_SIZE, DEFAULT_INV_Y + row * SLOT_SIZE));
@@ -122,7 +125,11 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     protected @Nullable Network network() {
-        if (!(player.level() instanceof ServerLevel level)) {
+        if (!(player.level() instanceof ServerLevel own)) {
+            return null;
+        }
+        ServerLevel level = wirelessDimension == null ? own : own.getServer().getLevel(wirelessDimension);
+        if (level == null) {
             return null;
         }
         Network network = NetworkManager.get(level).getNetwork(pos);
@@ -355,8 +362,8 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (wireless) {
-            return WirelessTerminalItem.inRange(player, pos);
+        if (wirelessDimension != null) {
+            return WirelessTerminalItem.inRange(player, GlobalPos.of(wirelessDimension, pos));
         }
         return access.evaluate((level, p) -> isValidBlock(level.getBlockState(p).getBlock()) && player.isWithinBlockInteractionRange(p, 4.0), true);
     }

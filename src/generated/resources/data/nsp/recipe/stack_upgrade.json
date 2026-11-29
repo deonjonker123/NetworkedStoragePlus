@@ -4,11 +4,11 @@
   "key": {
     "A": "nsp:nexium_alloy_ingot",
     "C": "#c:chests",
-    "N": "nsp:nexium_block"
+    "S": "nsp:nexium_shard"
   },
   "pattern": [
     "CAC",
-    "ANA",
+    "ASA",
     "CAC"
   ],
   "result": {

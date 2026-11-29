@@ -59,7 +59,7 @@ public class NSPModelProvider extends ModelProvider {
 
         List<Item> flatItems = List.of(
                 NSPItems.NEXIUM_SHARD.get(), NSPItems.NEXIUM_ALLOY_INGOT.get(),
-                NSPItems.SPEED_UPGRADE.get(), NSPItems.STACK_UPGRADE.get(), NSPItems.WIRELESS_RANGE_CARD.get(),
+                NSPItems.SPEED_UPGRADE.get(), NSPItems.STACK_UPGRADE.get(), NSPItems.WIRELESS_RANGE_CARD.get(), NSPItems.DIMENSIONAL_RANGE_CARD.get(),
                 NSPItems.WIRELESS_TERMINAL.get(), NSPItems.WIRELESS_CRAFTING_TERMINAL.get());
         for (Item item : flatItems) {
             itemModels.generateFlatItem(item, ModelTemplates.FLAT_ITEM);

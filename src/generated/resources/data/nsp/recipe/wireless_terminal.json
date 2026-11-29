@@ -4,13 +4,12 @@
   "key": {
     "A": "nsp:nexium_alloy_ingot",
     "E": "minecraft:ender_pearl",
-    "N": "nsp:nexium_block",
     "T": "nsp:terminal"
   },
   "pattern": [
     " E ",
     "ATA",
-    " N "
+    " A "
   ],
   "result": {
     "id": "nsp:wireless_terminal"

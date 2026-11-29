@@ -4,8 +4,10 @@ import com.misterd.nsp.block.custom.CraftingTerminalBlock;
 import com.misterd.nsp.gui.NSPMenuTypes;
 import com.misterd.nsp.network.Network;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -55,11 +58,15 @@ public class CraftingTerminalMenu extends TerminalMenu {
     }
 
     public CraftingTerminalMenu(int containerId, Inventory inventory, BlockPos pos) {
-        this(containerId, inventory, pos, false);
+        this(containerId, inventory, pos, null);
     }
 
-    public CraftingTerminalMenu(int containerId, Inventory inventory, BlockPos pos, boolean wireless) {
-        super(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), containerId, inventory, pos, wireless);
+    public CraftingTerminalMenu(int containerId, Inventory inventory, GlobalPos link) {
+        this(containerId, inventory, link.pos(), link.dimension());
+    }
+
+    private CraftingTerminalMenu(int containerId, Inventory inventory, BlockPos pos, @Nullable ResourceKey<Level> wirelessDimension) {
+        super(NSPMenuTypes.CRAFTING_TERMINAL_MENU.get(), containerId, inventory, pos, wirelessDimension);
         addSlot(new NetworkResultSlot(inventory.player, RESULT_X, DEFAULT_SECTION_Y + RESULT_OFFSET));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {

@@ -1,12 +1,14 @@
 package com.misterd.nsp.datagen.custom;
 
 import com.misterd.nsp.block.NSPBlocks;
+import com.misterd.nsp.config.DimensionalCardCondition;
 import com.misterd.nsp.item.NSPItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
@@ -69,7 +71,7 @@ public class NSPRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_nexium_alloy_block", has(NSPBlocks.NEXIUM_ALLOY_BLOCK))
                 .save(output, "nexium_alloy_ingot_from_block");
 
-        shaped(RecipeCategory.MISC, cable, 12)
+        shaped(RecipeCategory.MISC, cable, 16)
                 .pattern("KKK")
                 .pattern("AAA")
                 .pattern("KKK")
@@ -78,72 +80,74 @@ public class NSPRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_nexium_alloy_ingot", has(alloy))
                 .save(output);
 
-        shaped(RecipeCategory.MISC, NSPBlocks.LINK_CABLE.get(), 4)
-                .pattern(" S ")
+        shaped(RecipeCategory.MISC, NSPBlocks.LINK_CABLE.get(), 8)
+                .pattern("KKK")
                 .pattern("KAK")
-                .pattern(" K ")
-                .define('S', shard)
+                .pattern("KKK")
                 .define('K', cable)
                 .define('A', alloy)
                 .unlockedBy("has_cable", has(cable))
                 .save(output);
 
-        shapeless(RecipeCategory.MISC, NSPBlocks.IMPORT_CABLE.get())
-                .requires(NSPBlocks.LINK_CABLE.get())
-                .requires(Items.HOPPER)
+        shaped(RecipeCategory.MISC, NSPBlocks.IMPORT_CABLE.get(), 4)
+                .pattern(" K ")
+                .pattern("KAK")
+                .pattern(" K ")
+                .define('K', NSPBlocks.LINK_CABLE.get())
+                .define('A', Items.HOPPER)
                 .unlockedBy("has_link_cable", has(NSPBlocks.LINK_CABLE.get()))
                 .save(output);
 
         shapeless(RecipeCategory.MISC, NSPBlocks.FILTERED_IMPORT_CABLE.get())
                 .requires(NSPBlocks.IMPORT_CABLE.get())
                 .requires(Items.COMPARATOR)
-                .requires(shard)
                 .unlockedBy("has_import_cable", has(NSPBlocks.IMPORT_CABLE.get()))
                 .save(output);
 
-        shapeless(RecipeCategory.MISC, NSPBlocks.EXPORT_CABLE.get())
-                .requires(NSPBlocks.LINK_CABLE.get())
-                .requires(Items.DROPPER)
-                .requires(shard)
+        shaped(RecipeCategory.MISC, NSPBlocks.EXPORT_CABLE.get(), 4)
+                .pattern(" K ")
+                .pattern("KAK")
+                .pattern(" K ")
+                .define('K', NSPBlocks.LINK_CABLE.get())
+                .define('A', Items.PISTON)
                 .unlockedBy("has_link_cable", has(NSPBlocks.LINK_CABLE.get()))
                 .save(output);
 
         shaped(RecipeCategory.MISC, NSPBlocks.CONTROLLER.get())
-                .pattern("ASA")
-                .pattern("DND")
-                .pattern("AKA")
+                .pattern("QCQ")
+                .pattern("CAC")
+                .pattern("QCQ")
                 .define('A', alloy)
-                .define('S', shard)
-                .define('D', Items.DIAMOND)
-                .define('N', nexiumBlock)
-                .define('K', cable)
-                .unlockedBy("has_nexium_block", has(nexiumBlock))
+                .define('Q', Items.QUARTZ)
+                .define('C', cable)
+                .unlockedBy("has_nexium_alloy_ingot", has(alloy))
                 .save(output);
 
         shaped(RecipeCategory.MISC, terminal)
-                .pattern("GGG")
-                .pattern("ASA")
-                .pattern("AKA")
-                .define('G', Tags.Items.GLASS_PANES)
+                .pattern("ACA")
+                .pattern("CKC")
+                .pattern("ACA")
+                .define('C', cable)
                 .define('A', alloy)
-                .define('S', shard)
-                .define('K', cable)
-                .unlockedBy("has_cable", has(cable))
+                .define('K', Items.DROPPER)
+                .unlockedBy("has_nexium_alloy_ingot", has(alloy))
                 .save(output);
 
-        shapeless(RecipeCategory.MISC, NSPBlocks.CRAFTING_TERMINAL.get())
-                .requires(terminal)
-                .requires(Items.CRAFTING_TABLE)
-                .requires(shard)
+        shaped(RecipeCategory.MISC, NSPBlocks.CRAFTING_TERMINAL.get())
+                .pattern("ACA")
+                .pattern("CKC")
+                .pattern("ACA")
+                .define('C', Items.CRAFTING_TABLE)
+                .define('A', alloy)
+                .define('K', terminal)
                 .unlockedBy("has_terminal", has(terminal))
                 .save(output);
 
-        shaped(RecipeCategory.MISC, NSPItems.SPEED_UPGRADE.get())
-                .pattern("GRG")
+        shaped(RecipeCategory.MISC, NSPItems.SPEED_UPGRADE.get(), 2)
+                .pattern("GAG")
                 .pattern("ASA")
-                .pattern("GRG")
+                .pattern("GAG")
                 .define('G', Items.SUGAR)
-                .define('R', Items.REDSTONE)
                 .define('A', alloy)
                 .define('S', shard)
                 .unlockedBy("has_nexium_alloy_ingot", has(alloy))
@@ -151,15 +155,15 @@ public class NSPRecipeProvider extends RecipeProvider {
 
         shaped(RecipeCategory.MISC, NSPItems.STACK_UPGRADE.get())
                 .pattern("CAC")
-                .pattern("ANA")
+                .pattern("ASA")
                 .pattern("CAC")
                 .define('C', Tags.Items.CHESTS)
                 .define('A', alloy)
-                .define('N', nexiumBlock)
-                .unlockedBy("has_nexium_block", has(nexiumBlock))
+                .define('S', shard)
+                .unlockedBy("has_nexium_alloy_ingot", has(alloy))
                 .save(output);
 
-        shaped(RecipeCategory.MISC, NSPItems.WIRELESS_RANGE_CARD.get())
+        shaped(RecipeCategory.MISC, NSPItems.WIRELESS_RANGE_CARD.get(), 4)
                 .pattern("EAE")
                 .pattern("ASA")
                 .pattern("EAE")
@@ -172,19 +176,28 @@ public class NSPRecipeProvider extends RecipeProvider {
         shaped(RecipeCategory.MISC, NSPItems.WIRELESS_TERMINAL.get())
                 .pattern(" E ")
                 .pattern("ATA")
-                .pattern(" N ")
+                .pattern(" A ")
                 .define('E', Items.ENDER_PEARL)
                 .define('A', alloy)
                 .define('T', terminal)
-                .define('N', nexiumBlock)
                 .unlockedBy("has_terminal", has(terminal))
                 .save(output);
 
         shapeless(RecipeCategory.MISC, NSPItems.WIRELESS_CRAFTING_TERMINAL.get())
                 .requires(NSPItems.WIRELESS_TERMINAL.get())
                 .requires(Items.CRAFTING_TABLE)
-                .requires(shard)
+                .requires(alloy)
                 .unlockedBy("has_wireless_terminal", has(NSPItems.WIRELESS_TERMINAL.get()))
                 .save(output);
+
+        shaped(RecipeCategory.MISC, NSPItems.DIMENSIONAL_RANGE_CARD.get())
+                .pattern("RBR")
+                .pattern("BNB")
+                .pattern("RBR")
+                .define('R', NSPItems.WIRELESS_RANGE_CARD.get())
+                .define('B', NSPBlocks.NEXIUM_ALLOY_BLOCK.get())
+                .define('N', Items.NETHER_STAR)
+                .unlockedBy("has_wireless_range_card", has(NSPItems.WIRELESS_RANGE_CARD.get()))
+                .save(output.withConditions(DimensionalCardCondition.INSTANCE));
     }
 }

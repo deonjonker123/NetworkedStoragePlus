@@ -21,6 +21,8 @@ public class NSPItems {
             props -> new UpgradeItem(UpgradeItem.Kind.STACK, props));
     public static final DeferredItem<Item> WIRELESS_RANGE_CARD = ITEMS.registerItem("wireless_range_card",
             props -> new UpgradeItem(UpgradeItem.Kind.RANGE, props));
+    public static final DeferredItem<Item> DIMENSIONAL_RANGE_CARD = ITEMS.registerItem("dimensional_range_card",
+            props -> new UpgradeItem(UpgradeItem.Kind.DIMENSIONAL, props.stacksTo(1)));
 
     public static final DeferredItem<Item> WIRELESS_TERMINAL = ITEMS.registerItem("wireless_terminal",
             props -> new WirelessTerminalItem(false, props.stacksTo(1)));
