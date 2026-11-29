@@ -47,8 +47,7 @@
   "gui.nsp.controller.over_limit": "Over block limit",
   "gui.nsp.controller.multiple_controllers": "Multiple controllers",
   "gui.nsp.controller.blocks": "Blocks",
-  "gui.nsp.controller.usage": "%s%% of limit",
-  "gui.nsp.controller.range": "Range",
+  "gui.nsp.controller.range": "Wireless Range",
   "gui.nsp.controller.range.value": "%s blocks",
   "gui.nsp.controller.range.unlimited": "Unlimited",
 

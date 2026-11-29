@@ -28,7 +28,7 @@ public enum NodeKind {
     STOCK_DETECTOR,
     OTHER;
 
-    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, LINK_CABLE, IMPORT_CABLE, FILTERED_IMPORT_CABLE, EXPORT_CABLE, STOCK_DETECTOR, CABLE);
+    public static final List<NodeKind> SHOWN = List.of(CONTROLLER, TERMINAL, CRAFTING_TERMINAL, STOCK_DETECTOR, CABLE, LINK_CABLE, IMPORT_CABLE, FILTERED_IMPORT_CABLE, EXPORT_CABLE);
 
     public static NodeKind of(Block block) {
         if (block instanceof ControllerBlock) {

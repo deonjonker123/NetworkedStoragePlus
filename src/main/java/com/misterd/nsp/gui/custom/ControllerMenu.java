@@ -24,10 +24,10 @@ import java.util.function.IntSupplier;
 
 public class ControllerMenu extends AbstractContainerMenu {
     public static final int INV_X = 8;
-    public static final int INV_Y = 170;
-    public static final int HOTBAR_Y = 229;
+    public static final int INV_Y = 83;
+    public static final int HOTBAR_Y = 142;
     public static final int CARD_X = 152;
-    public static final int CARD_Y = 149;
+    public static final int CARD_Y = 50;
     private static final int SLOT_SIZE = 18;
     private static final int PLAYER_SLOTS = 36;
     private static final int SIZE = 0;
