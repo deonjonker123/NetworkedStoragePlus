@@ -35,7 +35,7 @@ public class UpgradeItem extends Item {
                 builder.accept(Component.translatable("tooltip.nsp.upgrade.fits").withStyle(ChatFormatting.DARK_GRAY));
             }
             case STACK -> {
-                builder.accept(Component.translatable("tooltip.nsp.stack_upgrade", value(NSPConfig.stackUpgradeItems()), value(NSPConfig.stackUpgradeFluid() / 1000)).withStyle(ChatFormatting.GRAY));
+                builder.accept(Component.translatable("tooltip.nsp.stack_upgrade", value(NSPConfig.stackUpgradeItems()), value(NSPConfig.stackUpgradeFluid())).withStyle(ChatFormatting.GRAY));
                 builder.accept(Component.translatable("tooltip.nsp.upgrade.fits").withStyle(ChatFormatting.DARK_GRAY));
             }
             case RANGE -> {

@@ -55,7 +55,7 @@ public final class NSPConfig {
     }
 
     public static int maxNetworkSize() {
-        return SPEC.isLoaded() ? MAX_NETWORK_SIZE.get() : 4096;
+        return SPEC.isLoaded() ? MAX_NETWORK_SIZE.get() : 8192;
     }
 
     public static int deviceInterval() {
@@ -79,7 +79,7 @@ public final class NSPConfig {
     }
 
     public static int stackUpgradeFluid() {
-        return SPEC.isLoaded() ? STACK_UPGRADE_FLUID.get() : 64000;
+        return SPEC.isLoaded() ? STACK_UPGRADE_FLUID.get() : 1000;
     }
 
     public static int wirelessBaseRange() {
@@ -87,6 +87,6 @@ public final class NSPConfig {
     }
 
     public static int wirelessRangePerCard() {
-        return SPEC.isLoaded() ? WIRELESS_RANGE_PER_CARD.get() : 16;
+        return SPEC.isLoaded() ? WIRELESS_RANGE_PER_CARD.get() : 64;
     }
 }
