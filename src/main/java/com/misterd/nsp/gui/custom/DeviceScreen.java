@@ -7,6 +7,7 @@ import com.misterd.nsp.blockentity.custom.LinkCableBlockEntity;
 import com.misterd.nsp.device.DeviceSettings;
 import com.misterd.nsp.packet.DeviceFilterPayload;
 import com.misterd.nsp.terminal.GridKey;
+import com.misterd.nsp.util.CountFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -40,6 +41,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
     private static final int EDIT_BOX_COLOR = 0xFF040404;
+    private static final int COUNT_COLOR = 0xFFFFFFFF;
     private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int FILTER_X = 8;
@@ -63,6 +65,10 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private static final int EXPORT_MODE_Y = 7;
     private static final int EXPORT_MODE_V = 143;
     private static final int[] EXPORT_MODE_U = {29, 45, 61};
+    private static final int STOCK_MODE_X = 98;
+    private static final int STOCK_MODE_Y = 7;
+    private static final int STOCK_MODE_V = 107;
+    private static final int[] STOCK_MODE_U = {48, 32};
     private static final int BUTTON_SIZE = 12;
     private static final int BUTTON_Y = 9;
     private static final int BUTTON_V = 71;
@@ -86,6 +92,8 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private @Nullable EditBox priorityBox;
     private boolean syncing;
     private int shownPriority = Integer.MIN_VALUE;
+    private double scrollDelta;
+    private int scrollSlot = -1;
 
     public DeviceScreen(DeviceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, GUI_WIDTH, GUI_HEIGHT);
@@ -165,26 +173,43 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         }
         if (device instanceof ExportCableBlockEntity) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + EXPORT_MODE_X, topPos + EXPORT_MODE_Y, EXPORT_MODE_U[settings.exportMode().ordinal()], EXPORT_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + STOCK_MODE_X, topPos + STOCK_MODE_Y, STOCK_MODE_U[settings.stockMode().ordinal()], STOCK_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
         }
         if (device.hasPriority()) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + BOX_X, topPos + BOX_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         }
+        boolean stocking = isStocking(device);
         int hovered = filterSlotAt(mouseX, mouseY);
         for (int slot = 0; slot < DeviceSettings.FILTER_SLOTS; slot++) {
             int x = leftPos + FILTER_X + slot * DeviceMenu.SLOT_SIZE;
             int y = topPos + FILTER_Y;
             GridKey key = settings.filter(slot);
+            long stock = stocking ? settings.stock(slot) : 0;
             if (key instanceof GridKey.ItemKey item) {
                 graphics.item(item.resource().toStack(), x, y);
+                if (stock > 0) {
+                    extractCount(graphics, CountFormat.items(stock), x, y);
+                }
             } else if (key instanceof GridKey.FluidKey fluid) {
                 FluidSprites.draw(graphics, fluid.resource(), x, y, 16, 16);
+                if (stock > 0) {
+                    extractCount(graphics, CountFormat.fluid(stock), x, y);
+                }
             }
             if (slot == hovered) {
                 graphics.fill(x, y, x + 16, y + 16, HOVER_COLOR);
             }
         }
+    }
+
+    private void extractCount(GuiGraphicsExtractor graphics, String text, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x + 16, y + 16);
+        graphics.pose().scale(0.5F, 0.5F);
+        graphics.text(font, text, -font.width(text), -font.lineHeight + 1, COUNT_COLOR, true);
+        graphics.pose().popMatrix();
     }
 
     @Override
@@ -232,6 +257,10 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             String key = settings.exportMode().translationKey();
             return TooltipLines.build(font, "gui.nsp.device.export_mode", Component.translatable(key), key + ".help", kind, shift);
         }
+        if (device instanceof ExportCableBlockEntity && isOver(x, y, STOCK_MODE_X, STOCK_MODE_Y, MODE_SIZE, MODE_SIZE)) {
+            String key = settings.stockMode().translationKey();
+            return TooltipLines.build(font, "gui.nsp.device.stock_mode", Component.translatable(key), key + ".help", kind, shift);
+        }
         if (device.hasPriority() && (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, INCREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT))) {
             return TooltipLines.build(font, "gui.nsp.priority", Component.literal(String.valueOf(settings.priority())), "gui.nsp.priority.help", kind, shift);
         }
@@ -249,8 +278,24 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         } else {
             lines.add(Component.literal(key.name()));
         }
+        if (isStocking(device)) {
+            long stock = settings.stock(slot);
+            Component value = stock > 0
+                    ? Component.literal(stockText(stock, key instanceof GridKey.FluidKey))
+                    : Component.translatable("gui.nsp.device.stock.unlimited");
+            lines.add(Component.translatable("gui.nsp.device.stock.amount", value).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.nsp.device.stock.scroll").withStyle(ChatFormatting.DARK_GRAY));
+        }
         lines.add(Component.translatable("gui.nsp.device.filter_slot.clear").withStyle(ChatFormatting.DARK_GRAY));
         return TooltipLines.Tooltip.of(lines);
+    }
+
+    private static String stockText(long amount, boolean fluid) {
+        return fluid ? String.format("%,d mB", amount) : String.format("%,d", amount);
+    }
+
+    private static boolean isStocking(DeviceCableBlockEntity device) {
+        return device instanceof ExportCableBlockEntity && device.getSettings().isStocking();
     }
 
     private static String kindOf(DeviceCableBlockEntity device) {
@@ -292,6 +337,10 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
                 press(DeviceMenu.BUTTON_EXPORT_MODE);
                 return true;
             }
+            if (device instanceof ExportCableBlockEntity && isOver(x, y, STOCK_MODE_X, STOCK_MODE_Y, MODE_SIZE, MODE_SIZE)) {
+                press(DeviceMenu.BUTTON_STOCK_MODE);
+                return true;
+            }
             if (priorityBox != null) {
                 if (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE)) {
                     press(shift ? DeviceMenu.BUTTON_DECREASE_TEN : DeviceMenu.BUTTON_DECREASE);
@@ -307,6 +356,43 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        DeviceCableBlockEntity device = menu.device();
+        int slot = filterSlotAt(mouseX, mouseY);
+        if (slot < 0 || device == null || !isStocking(device) || device.getSettings().filter(slot) == null) {
+            scrollDelta = 0;
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        if (slot != scrollSlot) {
+            scrollSlot = slot;
+            scrollDelta = 0;
+        }
+        scrollDelta += scrollY;
+        int notches = (int) scrollDelta;
+        if (notches == 0) {
+            return true;
+        }
+        scrollDelta -= notches;
+        int step = stepIndex();
+        for (int i = 0; i < Math.abs(notches); i++) {
+            send(DeviceMenu.stockButton(slot, step, notches > 0));
+        }
+        return true;
+    }
+
+    private int stepIndex() {
+        boolean shift = minecraft != null && minecraft.hasShiftDown();
+        boolean control = minecraft != null && minecraft.hasControlDown();
+        if (shift && control) {
+            return 3;
+        }
+        if (control) {
+            return 2;
+        }
+        return shift ? 1 : 0;
     }
 
     @Override

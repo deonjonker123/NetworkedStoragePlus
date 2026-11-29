@@ -39,11 +39,15 @@ public class DeviceMenu extends AbstractContainerMenu {
     public static final int BUTTON_INCREASE_TEN = 6;
     public static final int BUTTON_ACCESS_MODE = 7;
     public static final int BUTTON_EXPORT_MODE = 8;
+    public static final int BUTTON_STOCK_MODE = 9;
     public static final int BUTTON_FILTER_ITEM = 10;
     public static final int BUTTON_FILTER_FLUID = 20;
     public static final int BUTTON_SET = 100;
+    public static final int BUTTON_STOCK = 3000;
+    public static final long[] STOCK_STEPS = {1L, 10L, 100L, 1000L};
     public static final int UPGRADE_X = 181;
     public static final int UPGRADE_Y = 11;
+    private static final int STOCK_BUTTONS = DeviceSettings.FILTER_SLOTS * STOCK_STEPS.length * 2;
     private static final int PLAYER_SLOTS = 36;
 
     private final Player player;
@@ -80,6 +84,10 @@ public class DeviceMenu extends AbstractContainerMenu {
         }
     }
 
+    public static int stockButton(int slot, int step, boolean increase) {
+        return BUTTON_STOCK + (slot * STOCK_STEPS.length + step) * 2 + (increase ? 1 : 0);
+    }
+
     public @Nullable DeviceCableBlockEntity device() {
         return player.level().getBlockEntity(pos) instanceof DeviceCableBlockEntity device && device.hasGui() ? device : null;
     }
@@ -103,6 +111,19 @@ public class DeviceMenu extends AbstractContainerMenu {
         boolean export = device instanceof ExportCableBlockEntity;
         boolean priority = device.hasPriority();
         int range = DeviceSettings.MAX_PRIORITY - DeviceSettings.MIN_PRIORITY;
+        if (export && buttonId == BUTTON_STOCK_MODE) {
+            settings.cycleStockMode();
+            device.settingsSynced();
+            return true;
+        }
+        if (export && buttonId >= BUTTON_STOCK && buttonId < BUTTON_STOCK + STOCK_BUTTONS) {
+            int index = buttonId - BUTTON_STOCK;
+            int slot = index / (STOCK_STEPS.length * 2);
+            long step = STOCK_STEPS[(index / 2) % STOCK_STEPS.length];
+            settings.setStock(slot, settings.stock(slot) + (index % 2 == 1 ? step : -step));
+            device.settingsSynced();
+            return true;
+        }
         if (buttonId == BUTTON_FILTER_MODE) {
             settings.cycleFilterMode();
         } else if (buttonId == BUTTON_RESOURCE_MODE) {

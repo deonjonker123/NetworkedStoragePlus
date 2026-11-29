@@ -70,10 +70,16 @@ public abstract class DeviceCableBlockEntity extends BlockEntity {
     }
 
     public void settingsChanged() {
+        settingsSynced();
+        if (level != null) {
+            NetworkManager.nodeChanged(level, worldPosition);
+        }
+    }
+
+    public void settingsSynced() {
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            NetworkManager.nodeChanged(level, worldPosition);
         }
     }
 

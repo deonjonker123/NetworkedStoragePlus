@@ -173,5 +173,14 @@
   "gui.nsp.device.filter_slot": "Filter slot",
   "gui.nsp.device.filter_slot.empty": "Empty",
   "gui.nsp.device.filter_slot.help": "Left-click with an item to filter it, or right-click with a bucket or tank to filter its fluid. You can also shift-click items in your inventory or drag them in from JEI.",
-  "gui.nsp.device.filter_slot.clear": "Click with an empty hand to clear"
+  "gui.nsp.device.filter_slot.clear": "Click with an empty hand to clear",
+
+  "gui.nsp.device.stock_mode": "Stock mode",
+  "gui.nsp.device.stock_mode.off": "Off",
+  "gui.nsp.device.stock_mode.off.help": "Exports everything the filter allows, as long as the target has room.",
+  "gui.nsp.device.stock_mode.on": "On",
+  "gui.nsp.device.stock_mode.on.help": "Scroll over a filter slot to set how much the target should hold. The cable only exports until the target has that amount. Scroll for ±1, shift for ±10, ctrl for ±100, or shift+ctrl for ±1,000. Slots without an amount export everything. Has no effect in block mode.",
+  "gui.nsp.device.stock.amount": "Keep in stock: %s",
+  "gui.nsp.device.stock.unlimited": "Unlimited",
+  "gui.nsp.device.stock.scroll": "Scroll to change (shift ±10, ctrl ±100, shift+ctrl ±1,000)"
 }

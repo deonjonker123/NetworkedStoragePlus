@@ -50,14 +50,41 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
                 continue;
             }
             if (key instanceof GridKey.ItemKey item && items != null && itemBudget > 0) {
-                itemBudget -= DeviceTransfer.push(items, network.items(), item.resource(), itemBudget);
+                long amount = Math.min(itemBudget, shortfall(items, item.resource(), key));
+                if (amount > 0) {
+                    itemBudget -= DeviceTransfer.push(items, network.items(), item.resource(), amount);
+                }
             } else if (key instanceof GridKey.FluidKey fluid && fluids != null && fluidBudget > 0) {
-                fluidBudget -= DeviceTransfer.push(fluids, network.fluids(), fluid.resource(), fluidBudget);
+                long amount = Math.min(fluidBudget, shortfall(fluids, fluid.resource(), key));
+                if (amount > 0) {
+                    fluidBudget -= DeviceTransfer.push(fluids, network.fluids(), fluid.resource(), amount);
+                }
             }
             if (itemBudget <= 0 && fluidBudget <= 0) {
                 break;
             }
         }
+    }
+
+    private <R extends Resource> long shortfall(ResourceHandler<R> handler, R resource, GridKey key) {
+        if (!settings.isStocking()) {
+            return Long.MAX_VALUE;
+        }
+        long target = settings.stockFor(key);
+        if (target <= 0) {
+            return Long.MAX_VALUE;
+        }
+        return Math.max(0, target - stored(handler, resource));
+    }
+
+    private static <R extends Resource> long stored(ResourceHandler<R> handler, R resource) {
+        long total = 0;
+        for (int i = 0; i < handler.size(); i++) {
+            if (resource.equals(handler.getResource(i))) {
+                total += handler.getAmountAsLong(i);
+            }
+        }
+        return total;
     }
 
     private boolean outranked(ServerLevel level, Network network, GridKey key) {
@@ -75,10 +102,12 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
             return false;
         }
         if (key instanceof GridKey.ItemKey item) {
-            return hasRoom(itemHandler(), item.resource());
+            ResourceHandler<ItemResource> handler = itemHandler();
+            return hasRoom(handler, item.resource()) && shortfall(handler, item.resource(), key) > 0;
         }
         if (key instanceof GridKey.FluidKey fluid) {
-            return hasRoom(fluidHandler(), fluid.resource());
+            ResourceHandler<FluidResource> handler = fluidHandler();
+            return hasRoom(handler, fluid.resource()) && shortfall(handler, fluid.resource(), key) > 0;
         }
         return false;
     }
