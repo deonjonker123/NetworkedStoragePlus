@@ -47,11 +47,28 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
     private static final int TITLE_COLOR = 0xFF404040;
-    private static final int SEARCH_X = 8;
-    private static final int SEARCH_Y = 8;
-    private static final int SEARCH_WIDTH = 167;
+    private static final int SEARCH_X = 19;
+    private static final int SEARCH_Y = 9;
+    private static final int SEARCH_WIDTH = 146;
     private static final int SEARCH_HEIGHT = 8;
     private static final int SEARCH_COLOR = 0xFFFFFFFF;
+    private static final int SEARCH_ERROR_COLOR = 0xFFFF5555;
+    private static final int SEARCH_HINT_COLOR = 0xC6C6C6;
+    private static final int SEARCH_BAR_X = 7;
+    private static final int SEARCH_BAR_Y = 7;
+    private static final int SEARCH_BAR_WIDTH = 169;
+    private static final int SEARCH_BAR_HEIGHT = 12;
+    private static final int HIGHLIGHT_U = 29;
+    private static final int HIGHLIGHT_V = 177;
+    private static final int SEARCH_ICON_SIZE = 8;
+    private static final int SEARCH_ICON_X = 9;
+    private static final int SEARCH_ICON_Y = 9;
+    private static final int SEARCH_ICON_U = 65;
+    private static final int SEARCH_ICON_V = 169;
+    private static final int CLEAR_X = 165;
+    private static final int CLEAR_Y = 9;
+    private static final int CLEAR_U = 54;
+    private static final int CLEAR_V = 59;
     private static final int GRID_X = 8;
     private static final int GRID_Y = 22;
     private static final int ROW_U = 0;
@@ -155,16 +172,21 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         search = TerminalSearch.text();
         searchBox = new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("gui.nsp.terminal.search"));
         searchBox.setBordered(false);
-        searchBox.setMaxLength(64);
+        searchBox.setMaxLength(256);
         searchBox.setTextColor(SEARCH_COLOR);
+        searchBox.setHint(Component.translatable("gui.nsp.terminal.search").withStyle(style -> style.withColor(SEARCH_HINT_COLOR)));
         searchBox.setValue(search);
         searchBox.setResponder(this::onSearchChanged);
         addRenderableWidget(searchBox);
         if (NSPClientConfig.TERMINAL_AUTOFOCUS.get()) {
             setInitialFocus(searchBox);
         }
-        if (!search.isEmpty() && ModList.get().isLoaded("jei")) {
-            JeiSearch.setText(search);
+        if (ModList.get().isLoaded("jei")) {
+            if (search.isEmpty()) {
+                JeiSearch.markSeen();
+            } else {
+                JeiSearch.setText(search);
+            }
         }
         dirty = true;
     }
@@ -213,6 +235,12 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         builtRevision = menu.revision();
         dirty = false;
         scrollRow = Mth.clamp(scrollRow, 0, hiddenRows());
+        updateSearchColor();
+    }
+
+    private void updateSearchColor() {
+        boolean nothingFound = !search.isBlank() && visible.stream().noneMatch(entry -> entry.amount() > 0);
+        searchBox.setTextColor(nothingFound ? SEARCH_ERROR_COLOR : SEARCH_COLOR);
     }
 
     private List<GridEntry> filteredEntries() {
@@ -314,6 +342,18 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     }
 
     @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (!ModList.get().isLoaded("jei")) {
+            return;
+        }
+        String text = JeiSearch.pollChange();
+        if (text != null && !text.equals(search)) {
+            searchBox.setValue(text);
+        }
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         rebuildIfNeeded();
@@ -335,6 +375,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             }
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, bottom + head + gap, 0, splitV(), imageWidth, bottomHeight() - head, 256, 256);
         }
+        extractSearchBar(graphics);
         for (int row = 0; row < rows; row++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
         }
@@ -348,6 +389,16 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         }
         extractSection(graphics, leftPos, topPos + sectionY());
         extractEntries(graphics, mouseX, mouseY);
+    }
+
+    private void extractSearchBar(GuiGraphicsExtractor graphics) {
+        if (searchBox.isFocused()) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + SEARCH_BAR_X, topPos + SEARCH_BAR_Y, HIGHLIGHT_U, HIGHLIGHT_V, SEARCH_BAR_WIDTH, SEARCH_BAR_HEIGHT, 256, 256);
+        }
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + SEARCH_ICON_X, topPos + SEARCH_ICON_Y, SEARCH_ICON_U, SEARCH_ICON_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
+        if (!search.isEmpty()) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + CLEAR_X, topPos + CLEAR_Y, CLEAR_U, CLEAR_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
+        }
     }
 
     private void extractEntries(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -397,6 +448,15 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             graphics.setTooltipForNextFrame(font, tooltip.lines(), tooltip.image(), mouseX, mouseY);
             return;
         }
+        if (isOverClear(mouseX, mouseY)) {
+            graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.nsp.terminal.search.clear")), mouseX, mouseY);
+            return;
+        }
+        if (!searchBox.isFocused() && isOverSearchBar(mouseX, mouseY)) {
+            TooltipLines.Tooltip tooltip = TooltipLines.build(font, "gui.nsp.terminal.search", null, "gui.nsp.terminal.search.help", "", shift);
+            graphics.setTooltipForNextFrame(font, tooltip.lines(), tooltip.image(), mouseX, mouseY);
+            return;
+        }
         TooltipLines.Tooltip section = sectionTooltip(mouseX - leftPos, mouseY - topPos - sectionY(), shift);
         if (section != null) {
             graphics.setTooltipForNextFrame(font, section.lines(), section.image(), mouseX, mouseY);
@@ -421,9 +481,13 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+        if (event.button() == 0 && isOverClear(mouseX, mouseY)) {
+            clearSearch();
+            playClick();
+            return true;
+        }
         if (event.button() == 1 && searchBox.isMouseOver(mouseX, mouseY)) {
-            searchBox.setValue("");
-            setFocused(searchBox);
+            clearSearch();
             return true;
         }
         int button = buttonAt(mouseX, mouseY);
@@ -446,6 +510,26 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             return true;
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    private void clearSearch() {
+        searchBox.setValue("");
+        setFocused(searchBox);
+    }
+
+    private boolean isOverClear(double mouseX, double mouseY) {
+        if (search.isEmpty()) {
+            return false;
+        }
+        double x = mouseX - leftPos;
+        double y = mouseY - topPos;
+        return x >= CLEAR_X && x < CLEAR_X + SEARCH_ICON_SIZE && y >= CLEAR_Y && y < CLEAR_Y + SEARCH_ICON_SIZE;
+    }
+
+    private boolean isOverSearchBar(double mouseX, double mouseY) {
+        double x = mouseX - leftPos;
+        double y = mouseY - topPos;
+        return x >= SEARCH_BAR_X && x < SEARCH_BAR_X + SEARCH_BAR_WIDTH && y >= SEARCH_BAR_Y && y < SEARCH_BAR_Y + SEARCH_BAR_HEIGHT;
     }
 
     @Override

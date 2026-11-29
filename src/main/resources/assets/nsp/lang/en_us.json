@@ -52,6 +52,9 @@
   "gui.nsp.controller.range.unlimited": "Unlimited",
 
   "gui.nsp.terminal.search": "Search",
+  "gui.nsp.terminal.search.help": "Type to filter by name. Start a word with @ to search by mod, or # to search by tag. Separate words with spaces to narrow the results. Right-click the box to clear it.",
+  "gui.nsp.terminal.search.clear": "Clear search",
+
   "gui.nsp.terminal.stored": "Stored: %s",
 
   "gui.nsp.terminal.sort": "Sort by",
