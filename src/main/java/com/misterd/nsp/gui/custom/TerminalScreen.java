@@ -152,6 +152,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         inventoryLabelY = sectionY() + menu.inventoryOffset() - INVENTORY_LABEL_OFFSET;
         super.init();
         this.topPos = Math.max(TITLE_BAR_HEIGHT, (this.height - this.imageHeight + TITLE_BAR_HEIGHT) / 2);
+        search = TerminalSearch.text();
         searchBox = new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("gui.nsp.terminal.search"));
         searchBox.setBordered(false);
         searchBox.setMaxLength(64);
@@ -161,6 +162,9 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         addRenderableWidget(searchBox);
         if (NSPClientConfig.TERMINAL_AUTOFOCUS.get()) {
             setInitialFocus(searchBox);
+        }
+        if (!search.isEmpty() && ModList.get().isLoaded("jei")) {
+            JeiSearch.setText(search);
         }
         dirty = true;
     }
@@ -181,6 +185,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
 
     private void onSearchChanged(String text) {
         search = text;
+        TerminalSearch.set(text);
         scrollRow = 0;
         dirty = true;
         if (ModList.get().isLoaded("jei")) {
@@ -416,6 +421,11 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+        if (event.button() == 1 && searchBox.isMouseOver(mouseX, mouseY)) {
+            searchBox.setValue("");
+            setFocused(searchBox);
+            return true;
+        }
         int button = buttonAt(mouseX, mouseY);
         if (button >= 0 && event.button() == 0) {
             cycle(button);
