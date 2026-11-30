@@ -43,20 +43,24 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
     protected void transfer(ServerLevel level, Network network) {
         ResourceHandler<ItemResource> items = itemHandler();
         ResourceHandler<FluidResource> fluids = fluidHandler();
-        long itemBudget = itemBudget();
-        long fluidBudget = fluidBudget();
+        long itemBudget = items == null ? 0 : itemBudget();
+        long fluidBudget = fluids == null ? 0 : fluidBudget();
+        if (itemBudget <= 0 && fluidBudget <= 0) {
+            return;
+        }
+        List<ExportCableBlockEntity> higher = higherPriority(level, network);
         for (GridKey key : candidates(network, level.getRandom())) {
-            if (!settings.allows(key, false) || outranked(level, network, key)) {
+            if (!settings.allows(key, false)) {
                 continue;
             }
-            if (key instanceof GridKey.ItemKey item && items != null && itemBudget > 0) {
+            if (key instanceof GridKey.ItemKey item && itemBudget > 0) {
                 long amount = Math.min(itemBudget, shortfall(items, item.resource(), key));
-                if (amount > 0) {
+                if (amount > 0 && !outranked(higher, key)) {
                     itemBudget -= DeviceTransfer.push(items, network.items(), item.resource(), amount);
                 }
-            } else if (key instanceof GridKey.FluidKey fluid && fluids != null && fluidBudget > 0) {
+            } else if (key instanceof GridKey.FluidKey fluid && fluidBudget > 0) {
                 long amount = Math.min(fluidBudget, shortfall(fluids, fluid.resource(), key));
-                if (amount > 0) {
+                if (amount > 0 && !outranked(higher, key)) {
                     fluidBudget -= DeviceTransfer.push(fluids, network.fluids(), fluid.resource(), amount);
                 }
             }
@@ -64,6 +68,43 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
                 break;
             }
         }
+    }
+
+    private List<ExportCableBlockEntity> higherPriority(ServerLevel level, Network network) {
+        List<ExportCableBlockEntity> higher = new ArrayList<>();
+        for (NetworkTicker ticker : network.tickers()) {
+            if (ticker.tickPriority() <= settings.priority()) {
+                break;
+            }
+            if (ticker instanceof ExportCableBlockEntity other && !other.isRemoved() && other.isActive(level) && !network.isStorageTarget(other.targetPos())) {
+                higher.add(other);
+            }
+        }
+        return higher;
+    }
+
+    private static boolean outranked(List<ExportCableBlockEntity> higher, GridKey key) {
+        for (ExportCableBlockEntity other : higher) {
+            if (other.accepts(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean accepts(GridKey key) {
+        if (!settings.allows(key, false)) {
+            return false;
+        }
+        if (key instanceof GridKey.ItemKey item) {
+            ResourceHandler<ItemResource> handler = itemHandler();
+            return hasRoom(handler, item.resource()) && shortfall(handler, item.resource(), key) > 0;
+        }
+        if (key instanceof GridKey.FluidKey fluid) {
+            ResourceHandler<FluidResource> handler = fluidHandler();
+            return hasRoom(handler, fluid.resource()) && shortfall(handler, fluid.resource(), key) > 0;
+        }
+        return false;
     }
 
     private <R extends Resource> long shortfall(ResourceHandler<R> handler, R resource, GridKey key) {

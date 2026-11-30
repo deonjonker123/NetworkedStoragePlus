@@ -6,6 +6,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -70,19 +71,32 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     }
 
     @Override
-    public Set<R> resources() {
-        Set<R> resources = new LinkedHashSet<>();
+    public void collect(Map<R, Long> into) {
         ResourceHandler<R> target = handler.get();
         if (target == null || !canExtract.getAsBoolean()) {
-            return resources;
+            return;
         }
         for (int i = 0; i < target.size(); i++) {
             R resource = target.getResource(i);
-            if (!resource.isEmpty() && target.getAmountAsLong(i) > 0 && filter.test(resource)) {
-                resources.add(resource);
+            long amount = target.getAmountAsLong(i);
+            if (!resource.isEmpty() && amount > 0 && filter.test(resource)) {
+                into.merge(resource, amount, Long::sum);
             }
         }
-        return resources;
+    }
+
+    @Override
+    public boolean holds(R resource) {
+        ResourceHandler<R> target = handler.get();
+        if (target == null) {
+            return false;
+        }
+        for (int i = 0; i < target.size(); i++) {
+            if (resource.equals(target.getResource(i)) && target.getAmountAsLong(i) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

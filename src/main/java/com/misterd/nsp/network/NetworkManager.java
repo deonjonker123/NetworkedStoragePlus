@@ -57,6 +57,11 @@ public class NetworkManager {
         if (network != null) {
             unindex(network);
         }
+        for (Network other : networks.values()) {
+            if (other.nodes().contains(pos)) {
+                other.markDirty();
+            }
+        }
     }
 
     public @Nullable Network getNetwork(BlockPos pos) {

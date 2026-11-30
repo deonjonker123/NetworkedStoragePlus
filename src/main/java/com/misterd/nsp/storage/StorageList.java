@@ -34,7 +34,7 @@ public class StorageList<R extends Resource> {
             }
             for (int i = start; i < end && remaining > 0; i++) {
                 NetworkStorage<R> storage = entries.get(i).storage();
-                if (storage.getAmount(resource) > 0) {
+                if (storage.holds(resource)) {
                     remaining -= storage.insert(resource, remaining, simulate);
                 }
             }
@@ -65,9 +65,7 @@ public class StorageList<R extends Resource> {
     public Map<R, Long> snapshot() {
         Map<R, Long> merged = new LinkedHashMap<>();
         for (Entry<R> entry : entries) {
-            for (R resource : entry.storage().resources()) {
-                merged.merge(resource, entry.storage().getAmount(resource), Long::sum);
-            }
+            entry.storage().collect(merged);
         }
         return merged;
     }
