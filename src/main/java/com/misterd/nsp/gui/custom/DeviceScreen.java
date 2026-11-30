@@ -35,40 +35,36 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 144;
+    private static final int BACKGROUND_TOP = 47;
+    private static final int BACKGROUND_BOTTOM = 97;
     private static final int TITLE_BAR_WIDTH = 145;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
-    private static final int EDIT_BOX_COLOR = 0xFF040404;
+    private static final int EDIT_BOX_COLOR = 0xFFF2F2F2;
     private static final int COUNT_COLOR = 0xFFFFFFFF;
     private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int FILTER_X = 8;
     private static final int FILTER_Y = 28;
-    private static final int MODE_SIZE = 16;
-    private static final int MODE_Y = 7;
-    private static final int FILTER_MODE_X = 116;
-    private static final int RESOURCE_MODE_X = 134;
-    private static final int REDSTONE_MODE_X = 152;
+    private static final int FILTER_ROW_U = 0;
+    private static final int FILTER_ROW_V = 17;
+    private static final int FILTER_ROW_WIDTH = 162;
+    private static final int[] FILTER_MODE_U = {0, 18};
     private static final int FILTER_MODE_V = 107;
-    private static final int RESOURCE_MODE_V = 123;
-    private static final int REDSTONE_MODE_V = 123;
-    private static final int[] FILTER_MODE_U = {0, 16};
-    private static final int[] RESOURCE_MODE_U = {64, 48, 32};
-    private static final int[] REDSTONE_MODE_U = {0, 16};
-    private static final int ACCESS_MODE_X = 80;
-    private static final int ACCESS_MODE_Y = 7;
-    private static final int ACCESS_MODE_V = 123;
-    private static final int[] ACCESS_MODE_U = {80, 96, 112};
-    private static final int EXPORT_MODE_X = 80;
-    private static final int EXPORT_MODE_Y = 7;
-    private static final int EXPORT_MODE_V = 143;
-    private static final int[] EXPORT_MODE_U = {29, 45, 61};
-    private static final int STOCK_MODE_X = 98;
-    private static final int STOCK_MODE_Y = 7;
+    private static final int[] STOCK_MODE_U = {54, 36};
     private static final int STOCK_MODE_V = 107;
-    private static final int[] STOCK_MODE_U = {48, 32};
+    private static final int[] REDSTONE_MODE_U = {0, 18};
+    private static final int REDSTONE_MODE_V = 125;
+    private static final int[] RESOURCE_MODE_U = {72, 54, 36};
+    private static final int RESOURCE_MODE_V = 125;
+    private static final int[] ACCESS_MODE_U = {73, 91, 109};
+    private static final int ACCESS_MODE_V = 159;
+    private static final int[] EXPORT_MODE_U = {29, 47, 65};
+    private static final int EXPORT_MODE_V = 189;
+    private static final int[] NBT_MODE_U = {83, 101};
+    private static final int NBT_MODE_V = 189;
     private static final int BUTTON_SIZE = 12;
     private static final int BUTTON_Y = 9;
     private static final int BUTTON_V = 71;
@@ -83,11 +79,11 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private static final int BOX_U = 130;
     private static final int BOX_V = 113;
     private static final int BOX_TEXT_Y = 2;
-    private static final int PANEL_U = 72;
-    private static final int PANEL_V = 35;
-    private static final int PANEL_WIDTH = 29;
-    private static final int PANEL_HEIGHT = 86;
-    private static final int PANEL_Y = 3;
+    private static final int UPGRADE_PANEL_U = 72;
+    private static final int UPGRADE_PANEL_V = 35;
+    private static final int UPGRADE_PANEL_WIDTH = 29;
+    private static final int UPGRADE_PANEL_HEIGHT = 86;
+    private static final int UPGRADE_PANEL_Y = 3;
 
     private @Nullable EditBox priorityBox;
     private boolean syncing;
@@ -96,9 +92,36 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     private int scrollSlot = -1;
 
     public DeviceScreen(DeviceMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, GUI_WIDTH, GUI_HEIGHT);
+        super(menu, inventory, title, GUI_WIDTH, GUI_HEIGHT + menu.layoutOffset());
         this.inventoryLabelX = DeviceMenu.INV_X;
-        this.inventoryLabelY = DeviceMenu.INV_Y - INVENTORY_LABEL_OFFSET;
+        this.inventoryLabelY = DeviceMenu.INV_Y + menu.layoutOffset() - INVENTORY_LABEL_OFFSET;
+    }
+
+    private record ModeButton(int buttonId, int u, int v, String nameKey, String valueKey) {
+    }
+
+    private static List<ModeButton> modes(@Nullable DeviceCableBlockEntity device) {
+        List<ModeButton> modes = new ArrayList<>();
+        if (device == null) {
+            return modes;
+        }
+        DeviceSettings settings = device.getSettings();
+        modes.add(new ModeButton(DeviceMenu.BUTTON_FILTER_MODE, FILTER_MODE_U[settings.filterMode().ordinal()], FILTER_MODE_V, "gui.nsp.device.filter_mode", settings.filterMode().translationKey()));
+        modes.add(new ModeButton(DeviceMenu.BUTTON_NBT_MODE, NBT_MODE_U[settings.nbtMode().ordinal()], NBT_MODE_V, "gui.nsp.device.nbt_mode", settings.nbtMode().translationKey()));
+        modes.add(new ModeButton(DeviceMenu.BUTTON_RESOURCE_MODE, RESOURCE_MODE_U[settings.resourceMode().ordinal()], RESOURCE_MODE_V, "gui.nsp.device.resource_mode", settings.resourceMode().translationKey()));
+        modes.add(new ModeButton(DeviceMenu.BUTTON_REDSTONE_MODE, REDSTONE_MODE_U[settings.redstoneMode().ordinal()], REDSTONE_MODE_V, "gui.nsp.device.redstone", settings.redstoneMode().translationKey()));
+        if (device instanceof LinkCableBlockEntity) {
+            modes.add(new ModeButton(DeviceMenu.BUTTON_ACCESS_MODE, ACCESS_MODE_U[settings.accessMode().ordinal()], ACCESS_MODE_V, "gui.nsp.device.access_mode", settings.accessMode().translationKey()));
+        }
+        if (device instanceof ExportCableBlockEntity) {
+            modes.add(new ModeButton(DeviceMenu.BUTTON_EXPORT_MODE, EXPORT_MODE_U[settings.exportMode().ordinal()], EXPORT_MODE_V, "gui.nsp.device.export_mode", settings.exportMode().translationKey()));
+            modes.add(new ModeButton(DeviceMenu.BUTTON_STOCK_MODE, STOCK_MODE_U[settings.stockMode().ordinal()], STOCK_MODE_V, "gui.nsp.device.stock_mode", settings.stockMode().translationKey()));
+        }
+        return modes;
+    }
+
+    private int filterY() {
+        return FILTER_Y + menu.layoutOffset();
     }
 
     @Override
@@ -155,36 +178,35 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        int top = BACKGROUND_TOP + menu.layoutOffset();
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, top, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + top, 0, BACKGROUND_TOP, imageWidth, BACKGROUND_BOTTOM, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + FILTER_X - 1, topPos + filterY() - 1, FILTER_ROW_U, FILTER_ROW_V, FILTER_ROW_WIDTH, DeviceMenu.SLOT_SIZE, 256, 256);
         if (menu.hasUpgrades()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + imageWidth, topPos + PANEL_Y, PANEL_U, PANEL_V, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + imageWidth, topPos + UPGRADE_PANEL_Y, UPGRADE_PANEL_U, UPGRADE_PANEL_V, UPGRADE_PANEL_WIDTH, UPGRADE_PANEL_HEIGHT, 256, 256);
         }
         DeviceCableBlockEntity device = menu.device();
         if (device == null) {
             return;
         }
-        DeviceSettings settings = device.getSettings();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + FILTER_MODE_X, topPos + MODE_Y, FILTER_MODE_U[settings.filterMode().ordinal()], FILTER_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + RESOURCE_MODE_X, topPos + MODE_Y, RESOURCE_MODE_U[settings.resourceMode().ordinal()], RESOURCE_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + REDSTONE_MODE_X, topPos + MODE_Y, REDSTONE_MODE_U[settings.redstoneMode().ordinal()], REDSTONE_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
-        if (device instanceof LinkCableBlockEntity) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + ACCESS_MODE_X, topPos + ACCESS_MODE_Y, ACCESS_MODE_U[settings.accessMode().ordinal()], ACCESS_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
+        List<ModeButton> modes = modes(device);
+        ModePanel.drawBackground(graphics, leftPos, topPos, modes.size());
+        for (int i = 0; i < modes.size(); i++) {
+            ModeButton mode = modes.get(i);
+            ModePanel.drawButton(graphics, leftPos, topPos, i, mode.u(), mode.v());
         }
-        if (device instanceof ExportCableBlockEntity) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + EXPORT_MODE_X, topPos + EXPORT_MODE_Y, EXPORT_MODE_U[settings.exportMode().ordinal()], EXPORT_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + STOCK_MODE_X, topPos + STOCK_MODE_Y, STOCK_MODE_U[settings.stockMode().ordinal()], STOCK_MODE_V, MODE_SIZE, MODE_SIZE, 256, 256);
-        }
-        if (device.hasPriority()) {
+        if (menu.hasPriority()) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + BOX_X, topPos + BOX_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
             graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         }
+        DeviceSettings settings = device.getSettings();
         boolean stocking = isStocking(device);
         int hovered = filterSlotAt(mouseX, mouseY);
         for (int slot = 0; slot < DeviceSettings.FILTER_SLOTS; slot++) {
             int x = leftPos + FILTER_X + slot * DeviceMenu.SLOT_SIZE;
-            int y = topPos + FILTER_Y;
+            int y = topPos + filterY();
             GridKey key = settings.filter(slot);
             long stock = stocking ? settings.stock(slot) : 0;
             if (key instanceof GridKey.ItemKey item) {
@@ -235,33 +257,15 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         DeviceSettings settings = device.getSettings();
         boolean shift = minecraft != null && minecraft.hasShiftDown();
         String kind = kindOf(device);
+        List<ModeButton> modes = modes(device);
+        int index = ModePanel.buttonAt(leftPos, topPos, modes.size(), mouseX, mouseY);
+        if (index >= 0) {
+            ModeButton mode = modes.get(index);
+            return TooltipLines.build(font, mode.nameKey(), Component.translatable(mode.valueKey()), mode.valueKey() + ".help", kind, shift);
+        }
         double x = mouseX - leftPos;
         double y = mouseY - topPos;
-        if (isOver(x, y, FILTER_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.filterMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.filter_mode", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (isOver(x, y, RESOURCE_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.resourceMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.resource_mode", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (isOver(x, y, REDSTONE_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.redstoneMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.redstone", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (device instanceof LinkCableBlockEntity && isOver(x, y, ACCESS_MODE_X, ACCESS_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.accessMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.access_mode", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (device instanceof ExportCableBlockEntity && isOver(x, y, EXPORT_MODE_X, EXPORT_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.exportMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.export_mode", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (device instanceof ExportCableBlockEntity && isOver(x, y, STOCK_MODE_X, STOCK_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-            String key = settings.stockMode().translationKey();
-            return TooltipLines.build(font, "gui.nsp.device.stock_mode", Component.translatable(key), key + ".help", kind, shift);
-        }
-        if (device.hasPriority() && (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, INCREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT))) {
+        if (menu.hasPriority() && (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, INCREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE) || isOver(x, y, BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT))) {
             return TooltipLines.build(font, "gui.nsp.priority", Component.literal(String.valueOf(settings.priority())), "gui.nsp.priority.help", kind, shift);
         }
         int slot = filterSlotAt(mouseX, mouseY);
@@ -315,33 +319,14 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             return true;
         }
         if (event.button() == 0) {
-            boolean shift = minecraft != null && minecraft.hasShiftDown();
-            if (isOver(x, y, FILTER_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_FILTER_MODE);
-                return true;
-            }
-            if (isOver(x, y, RESOURCE_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_RESOURCE_MODE);
-                return true;
-            }
-            if (isOver(x, y, REDSTONE_MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_REDSTONE_MODE);
-                return true;
-            }
-            DeviceCableBlockEntity device = menu.device();
-            if (device instanceof LinkCableBlockEntity && isOver(x, y, ACCESS_MODE_X, ACCESS_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_ACCESS_MODE);
-                return true;
-            }
-            if (device instanceof ExportCableBlockEntity && isOver(x, y, EXPORT_MODE_X, EXPORT_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_EXPORT_MODE);
-                return true;
-            }
-            if (device instanceof ExportCableBlockEntity && isOver(x, y, STOCK_MODE_X, STOCK_MODE_Y, MODE_SIZE, MODE_SIZE)) {
-                press(DeviceMenu.BUTTON_STOCK_MODE);
+            List<ModeButton> modes = modes(menu.device());
+            int index = ModePanel.buttonAt(leftPos, topPos, modes.size(), event.x(), event.y());
+            if (index >= 0) {
+                press(modes.get(index).buttonId());
                 return true;
             }
             if (priorityBox != null) {
+                boolean shift = minecraft != null && minecraft.hasShiftDown();
                 if (isOver(x, y, DECREASE_X, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE)) {
                     press(shift ? DeviceMenu.BUTTON_DECREASE_TEN : DeviceMenu.BUTTON_DECREASE);
                     return true;
@@ -410,7 +395,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 
     public int filterSlotAt(double mouseX, double mouseY) {
         double x = mouseX - leftPos - FILTER_X;
-        double y = mouseY - topPos - FILTER_Y;
+        double y = mouseY - topPos - filterY();
         if (x < 0 || y < 0 || y >= 16 || x >= DeviceSettings.FILTER_SLOTS * DeviceMenu.SLOT_SIZE) {
             return -1;
         }
@@ -419,7 +404,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     }
 
     public Rect2i filterArea(int slot) {
-        return new Rect2i(leftPos + FILTER_X + slot * DeviceMenu.SLOT_SIZE, topPos + FILTER_Y, 16, 16);
+        return new Rect2i(leftPos + FILTER_X + slot * DeviceMenu.SLOT_SIZE, topPos + filterY(), 16, 16);
     }
 
     public void sendFilter(int slot, GridKey key) {
@@ -447,7 +432,15 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     }
 
     public List<Rect2i> getExtraAreas() {
-        return menu.hasUpgrades() ? List.of(new Rect2i(leftPos + imageWidth, topPos + PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT)) : List.of();
+        List<Rect2i> areas = new ArrayList<>();
+        int modes = modes(menu.device()).size();
+        if (modes > 0) {
+            areas.add(ModePanel.area(leftPos, topPos, modes));
+        }
+        if (menu.hasUpgrades()) {
+            areas.add(new Rect2i(leftPos + imageWidth, topPos + UPGRADE_PANEL_Y, UPGRADE_PANEL_WIDTH, UPGRADE_PANEL_HEIGHT));
+        }
+        return areas;
     }
 
     @Override

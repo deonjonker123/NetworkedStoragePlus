@@ -30,6 +30,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     public static final int INV_Y = 61;
     public static final int HOTBAR_Y = 120;
     public static final int SLOT_SIZE = 18;
+    public static final int PRIORITY_STRIP = 20;
     public static final int BUTTON_FILTER_MODE = 0;
     public static final int BUTTON_RESOURCE_MODE = 1;
     public static final int BUTTON_REDSTONE_MODE = 2;
@@ -42,6 +43,7 @@ public class DeviceMenu extends AbstractContainerMenu {
     public static final int BUTTON_STOCK_MODE = 9;
     public static final int BUTTON_FILTER_ITEM = 10;
     public static final int BUTTON_FILTER_FLUID = 20;
+    public static final int BUTTON_NBT_MODE = 30;
     public static final int BUTTON_SET = 100;
     public static final int BUTTON_STOCK = 3000;
     public static final long[] STOCK_STEPS = {1L, 10L, 100L, 1000L};
@@ -54,23 +56,26 @@ public class DeviceMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final ContainerLevelAccess access;
     private final boolean hasUpgrades;
+    private final boolean hasPriority;
 
     public DeviceMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, buf.readBlockPos());
+        this(containerId, inventory, buf.readBlockPos(), buf.readBoolean());
     }
 
-    public DeviceMenu(int containerId, Inventory inventory, BlockPos pos) {
+    public DeviceMenu(int containerId, Inventory inventory, BlockPos pos, boolean hasPriority) {
         super(NSPMenuTypes.DEVICE_MENU.get(), containerId);
         this.player = inventory.player;
         this.pos = pos.immutable();
         this.access = ContainerLevelAccess.create(player.level(), this.pos);
+        this.hasPriority = hasPriority;
+        int offset = layoutOffset();
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * SLOT_SIZE, INV_Y + row * SLOT_SIZE));
+                addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * SLOT_SIZE, INV_Y + offset + row * SLOT_SIZE));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, INV_X + col * SLOT_SIZE, HOTBAR_Y));
+            addSlot(new Slot(inventory, col, INV_X + col * SLOT_SIZE, HOTBAR_Y + offset));
         }
         DeviceCableBlockEntity device = device();
         this.hasUpgrades = device instanceof ConfigurableCableBlockEntity;
@@ -97,8 +102,11 @@ public class DeviceMenu extends AbstractContainerMenu {
     }
 
     public boolean hasPriority() {
-        DeviceCableBlockEntity device = device();
-        return device != null && device.hasPriority();
+        return hasPriority;
+    }
+
+    public int layoutOffset() {
+        return hasPriority ? 0 : -PRIORITY_STRIP;
     }
 
     @Override
@@ -130,6 +138,8 @@ public class DeviceMenu extends AbstractContainerMenu {
             settings.cycleResourceMode();
         } else if (buttonId == BUTTON_REDSTONE_MODE) {
             settings.cycleRedstoneMode();
+        } else if (buttonId == BUTTON_NBT_MODE) {
+            settings.cycleNbtMode();
         } else if (buttonId == BUTTON_ACCESS_MODE && device instanceof LinkCableBlockEntity) {
             settings.cycleAccessMode();
         } else if (buttonId == BUTTON_EXPORT_MODE && export) {

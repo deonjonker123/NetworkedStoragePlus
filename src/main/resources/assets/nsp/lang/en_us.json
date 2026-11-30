@@ -184,5 +184,15 @@
   "gui.nsp.device.stock_mode.on.help": "Scroll over a filter slot to set how much the target should hold. The cable only exports until the target has that amount. Scroll for ±1, shift for ±10, ctrl for ±100, or shift+ctrl for ±1,000. Slots without an amount export everything. Has no effect in block mode.",
   "gui.nsp.device.stock.amount": "Keep in stock: %s",
   "gui.nsp.device.stock.unlimited": "Unlimited",
-  "gui.nsp.device.stock.scroll": "Scroll to change (shift ±10, ctrl ±100, shift+ctrl ±1,000)"
+  "gui.nsp.device.stock.scroll": "Scroll to change (shift ±10, ctrl ±100, shift+ctrl ±1,000)",
+
+  "gui.nsp.device.nbt_mode": "NBT",
+  "gui.nsp.device.nbt_mode.match": "Match",
+  "gui.nsp.device.nbt_mode.match.help": "A listed item only matches copies that are exactly the same, including durability, enchantments, custom name and contents.",
+  "gui.nsp.device.nbt_mode.match.help.detector": "Only counts copies that are exactly the same as the detected item, including durability, enchantments, custom name and contents.",
+  "gui.nsp.device.nbt_mode.ignore": "Ignore",
+  "gui.nsp.device.nbt_mode.ignore.help.importer": "A listed item matches every copy of it, whatever its durability, enchantments, custom name or contents. A listed iron sword also matches damaged and enchanted iron swords. All potions match each other, as do all enchanted books.",
+  "gui.nsp.device.nbt_mode.ignore.help.exporter": "A listed item matches every copy of it, whatever its durability, enchantments, custom name or contents. A listed iron sword also matches damaged and enchanted iron swords. All potions match each other, as do all enchanted books. In stock mode, every copy in the target counts towards the amount.",
+  "gui.nsp.device.nbt_mode.ignore.help.link": "The network sees every copy of a listed item, whatever its durability, enchantments, custom name or contents. All potions match each other, as do all enchanted books.",
+  "gui.nsp.device.nbt_mode.ignore.help.detector": "Counts every copy of the detected item together, whatever its durability, enchantments, custom name or contents. All potions count as one item, as do all enchanted books."
 }

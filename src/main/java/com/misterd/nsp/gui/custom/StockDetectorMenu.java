@@ -26,6 +26,7 @@ public class StockDetectorMenu extends AbstractContainerMenu {
     public static final int BUTTON_COMPARISON = 0;
     public static final int BUTTON_KEY_ITEM = 1;
     public static final int BUTTON_KEY_FLUID = 2;
+    public static final int BUTTON_NBT_MODE = 3;
     public static final int BUTTON_DECREASE = 10;
     public static final int BUTTON_INCREASE = 20;
     public static final long[] STEPS = {1L, 10L, 100L, 1000L};
@@ -66,6 +67,8 @@ public class StockDetectorMenu extends AbstractContainerMenu {
         }
         if (buttonId == BUTTON_COMPARISON) {
             detector.cycleComparison();
+        } else if (buttonId == BUTTON_NBT_MODE) {
+            detector.cycleNbtMode();
         } else if (buttonId == BUTTON_KEY_ITEM) {
             detector.setKey(keyFromCarried(false));
         } else if (buttonId == BUTTON_KEY_FLUID) {

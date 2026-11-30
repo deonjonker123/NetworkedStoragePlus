@@ -7,6 +7,7 @@ import com.misterd.nsp.network.Network;
 import com.misterd.nsp.network.NetworkTicker;
 import com.misterd.nsp.terminal.GridKey;
 import com.misterd.nsp.util.FilterMode;
+import com.misterd.nsp.util.NbtMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -20,7 +21,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
     private int cursor;
@@ -118,14 +121,27 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         return Math.max(0, target - stored(handler, resource));
     }
 
-    private static <R extends Resource> long stored(ResourceHandler<R> handler, R resource) {
+    private <R extends Resource> long stored(ResourceHandler<R> handler, R resource) {
         long total = 0;
         for (int i = 0; i < handler.size(); i++) {
-            if (resource.equals(handler.getResource(i))) {
+            R slot = handler.getResource(i);
+            if (!slot.isEmpty() && sameResource(slot, resource)) {
                 total += handler.getAmountAsLong(i);
             }
         }
         return total;
+    }
+
+    private boolean sameResource(Resource stored, Resource resource) {
+        if (settings.nbtMode() == NbtMode.IGNORE) {
+            if (stored instanceof ItemResource a && resource instanceof ItemResource b) {
+                return a.getItem() == b.getItem();
+            }
+            if (stored instanceof FluidResource a && resource instanceof FluidResource b) {
+                return a.getFluid() == b.getFluid();
+            }
+        }
+        return resource.equals(stored);
     }
 
     private static <R extends Resource> boolean hasRoom(@Nullable ResourceHandler<R> handler, R resource) {
@@ -139,16 +155,30 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
 
     private List<GridKey> candidates(Network network, RandomSource random) {
         List<GridKey> candidates = new ArrayList<>();
-        if (settings.filterMode() == FilterMode.ALLOW) {
+        if (settings.filterMode() == FilterMode.BLOCK) {
+            candidates.addAll(networkKeys(network));
+        } else if (settings.nbtMode() == NbtMode.IGNORE) {
+            List<GridKey> stored = networkKeys(network);
+            Set<GridKey> listed = new LinkedHashSet<>();
+            for (int i = 0; i < DeviceSettings.FILTER_SLOTS; i++) {
+                GridKey filter = settings.filter(i);
+                if (filter == null) {
+                    continue;
+                }
+                for (GridKey key : stored) {
+                    if (key.sameType(filter)) {
+                        listed.add(key);
+                    }
+                }
+            }
+            candidates.addAll(listed);
+        } else {
             for (int i = 0; i < DeviceSettings.FILTER_SLOTS; i++) {
                 GridKey key = settings.filter(i);
                 if (key != null) {
                     candidates.add(key);
                 }
             }
-        } else {
-            network.items().snapshot().keySet().forEach(resource -> candidates.add(new GridKey.ItemKey(resource)));
-            network.fluids().snapshot().keySet().forEach(resource -> candidates.add(new GridKey.FluidKey(resource)));
         }
         if (candidates.isEmpty()) {
             return candidates;
@@ -168,5 +198,12 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
             }
         }
         return candidates;
+    }
+
+    private static List<GridKey> networkKeys(Network network) {
+        List<GridKey> keys = new ArrayList<>();
+        network.items().snapshot().keySet().forEach(resource -> keys.add(new GridKey.ItemKey(resource)));
+        network.fluids().snapshot().keySet().forEach(resource -> keys.add(new GridKey.FluidKey(resource)));
+        return keys;
     }
 }

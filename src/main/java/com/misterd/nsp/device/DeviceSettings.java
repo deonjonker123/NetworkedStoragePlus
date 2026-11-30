@@ -27,6 +27,7 @@ public class DeviceSettings {
     private static final String ACCESS_MODE_KEY = "access_mode";
     private static final String STOCK_MODE_KEY = "stock_mode";
     private static final String STOCK_KEY = "stock";
+    private static final String NBT_MODE_KEY = "nbt_mode";
     private static final String PRIORITY_KEY = "priority";
     private static final Codec<List<FilterSlot>> FILTER_CODEC = FilterSlot.CODEC.listOf();
     private static final Codec<List<Long>> STOCK_CODEC = Codec.LONG.listOf();
@@ -39,6 +40,7 @@ public class DeviceSettings {
     private ExportMode exportMode = ExportMode.FILL_FIRST;
     private AccessMode accessMode = AccessMode.BOTH;
     private StockMode stockMode = StockMode.OFF;
+    private NbtMode nbtMode = NbtMode.MATCH;
     private int priority;
 
     public @Nullable GridKey filter(int slot) {
@@ -73,11 +75,18 @@ public class DeviceSettings {
 
     public boolean isListed(GridKey key) {
         for (GridKey entry : filter) {
-            if (key.equals(entry)) {
+            if (matches(key, entry)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean matches(GridKey key, @Nullable GridKey entry) {
+        if (entry == null) {
+            return false;
+        }
+        return nbtMode == NbtMode.IGNORE ? entry.sameType(key) : key.equals(entry);
     }
 
     public long stock(int slot) {
@@ -93,7 +102,7 @@ public class DeviceSettings {
 
     public long stockFor(GridKey key) {
         for (int i = 0; i < FILTER_SLOTS; i++) {
-            if (key.equals(filter[i])) {
+            if (matches(key, filter[i])) {
                 return stock[i];
             }
         }
@@ -126,6 +135,14 @@ public class DeviceSettings {
 
     public StockMode stockMode() {
         return stockMode;
+    }
+
+    public NbtMode nbtMode() {
+        return nbtMode;
+    }
+
+    public void cycleNbtMode() {
+        nbtMode = nbtMode.next();
     }
 
     public void cycleAccessMode() {
@@ -195,6 +212,7 @@ public class DeviceSettings {
         output.putInt(EXPORT_MODE_KEY, exportMode.ordinal());
         output.putInt(ACCESS_MODE_KEY, accessMode.ordinal());
         output.putInt(STOCK_MODE_KEY, stockMode.ordinal());
+        output.putInt(NBT_MODE_KEY, nbtMode.ordinal());
         output.putInt(PRIORITY_KEY, priority);
     }
 
@@ -219,6 +237,7 @@ public class DeviceSettings {
         exportMode = byOrdinal(ExportMode.values(), input.getIntOr(EXPORT_MODE_KEY, 0));
         accessMode = byOrdinal(AccessMode.values(), input.getIntOr(ACCESS_MODE_KEY, 0));
         stockMode = byOrdinal(StockMode.values(), input.getIntOr(STOCK_MODE_KEY, 0));
+        nbtMode = byOrdinal(NbtMode.values(), input.getIntOr(NBT_MODE_KEY, 0));
         setPriority(input.getIntOr(PRIORITY_KEY, 0));
     }
 

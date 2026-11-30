@@ -43,8 +43,12 @@ public abstract class DeviceCableBlock extends ConnectableBlock implements Entit
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new DeviceMenu(containerId, inventory, pos), getName()),
-                    buf -> buf.writeBlockPos(pos));
+            boolean priority = device.hasPriority();
+            player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new DeviceMenu(containerId, inventory, pos, priority), getName()),
+                    buf -> {
+                        buf.writeBlockPos(pos);
+                        buf.writeBoolean(priority);
+                    });
         }
         return InteractionResult.SUCCESS;
     }

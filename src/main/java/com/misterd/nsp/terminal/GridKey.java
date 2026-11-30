@@ -41,6 +41,8 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
 
     Stream<String> tags();
 
+    boolean sameType(GridKey other);
+
     record ItemKey(ItemResource resource) implements GridKey {
         @Override
         public String name() {
@@ -55,6 +57,11 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
         @Override
         public Stream<String> tags() {
             return resource.getItem().builtInRegistryHolder().tags().map(tag -> tag.location().toString());
+        }
+
+        @Override
+        public boolean sameType(GridKey other) {
+            return other instanceof ItemKey item && resource.getItem() == item.resource().getItem();
         }
     }
 
@@ -72,6 +79,11 @@ public sealed interface GridKey permits GridKey.ItemKey, GridKey.FluidKey {
         @Override
         public Stream<String> tags() {
             return resource.getFluid().builtInRegistryHolder().tags().map(tag -> tag.location().toString());
+        }
+
+        @Override
+        public boolean sameType(GridKey other) {
+            return other instanceof FluidKey fluid && resource.getFluid() == fluid.resource().getFluid();
         }
     }
 }

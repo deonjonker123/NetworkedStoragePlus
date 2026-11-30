@@ -37,7 +37,7 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
     private static final int TITLE_TEXT_Y = 6;
     private static final int TITLE_COLOR = 0xFF404040;
     private static final int LABEL_COLOR = 0xFF404040;
-    private static final int EDIT_BOX_COLOR = 0xFF040404;
+    private static final int EDIT_BOX_COLOR = 0xFFF2F2F2;
     private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int SLOT_X = 8;
@@ -64,6 +64,9 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
     private static final int COMPARISON_SIZE = 18;
     private static final int COMPARISON_V = 159;
     private static final int[] COMPARISON_U = {29, 47};
+    private static final int[] NBT_MODE_U = {83, 101};
+    private static final int NBT_MODE_V = 189;
+    private static final int PANEL_BUTTONS = 1;
 
     private @Nullable EditBox amountBox;
     private boolean syncing;
@@ -136,6 +139,8 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
             return;
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + COMPARISON_X, topPos + COMPARISON_Y, COMPARISON_U[detector.comparison().ordinal()], COMPARISON_V, COMPARISON_SIZE, COMPARISON_SIZE, 256, 256);
+        ModePanel.drawBackground(graphics, leftPos, topPos, PANEL_BUTTONS);
+        ModePanel.drawButton(graphics, leftPos, topPos, 0, NBT_MODE_U[detector.nbtMode().ordinal()], NBT_MODE_V);
         int x = leftPos + SLOT_X;
         int y = topPos + SLOT_Y;
         GridKey key = detector.key();
@@ -173,6 +178,10 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
         double x = mouseX - leftPos;
         double y = mouseY - topPos;
         GridKey key = detector.key();
+        if (ModePanel.buttonAt(leftPos, topPos, PANEL_BUTTONS, mouseX, mouseY) == 0) {
+            String nbtKey = detector.nbtMode().translationKey();
+            return TooltipLines.build(font, "gui.nsp.device.nbt_mode", Component.translatable(nbtKey), nbtKey + ".help", "detector", shift);
+        }
         if (isOver(x, y, COMPARISON_X, COMPARISON_Y, COMPARISON_SIZE, COMPARISON_SIZE)) {
             String comparisonKey = detector.comparison().translationKey();
             return TooltipLines.build(font, "gui.nsp.stock_detector.comparison", Component.translatable(comparisonKey), comparisonKey + ".help", "", shift);
@@ -214,6 +223,10 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
             return true;
         }
         if (event.button() == 0) {
+            if (ModePanel.buttonAt(leftPos, topPos, PANEL_BUTTONS, event.x(), event.y()) == 0) {
+                press(StockDetectorMenu.BUTTON_NBT_MODE);
+                return true;
+            }
             if (isOver(x, y, COMPARISON_X, COMPARISON_Y, COMPARISON_SIZE, COMPARISON_SIZE)) {
                 press(StockDetectorMenu.BUTTON_COMPARISON);
                 return true;
@@ -288,5 +301,19 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
 
     private static boolean isOver(double x, double y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
+    }
+
+    public List<Rect2i> getExtraAreas() {
+        return List.of(ModePanel.area(leftPos, topPos, PANEL_BUTTONS));
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
+        for (Rect2i area : getExtraAreas()) {
+            if (area.contains((int) mouseX, (int) mouseY)) {
+                return false;
+            }
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);
     }
 }

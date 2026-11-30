@@ -7,6 +7,7 @@ import com.misterd.nsp.network.Network;
 import com.misterd.nsp.network.NetworkManager;
 import com.misterd.nsp.terminal.GridKey;
 import com.misterd.nsp.util.Comparison;
+import com.misterd.nsp.util.NbtMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,17 +21,23 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Map;
 
 public class StockDetectorBlockEntity extends BlockEntity {
     public static final long MAX_THRESHOLD = 999_999_999_999L;
     private static final String KEY_KEY = "key";
     private static final String THRESHOLD_KEY = "threshold";
     private static final String COMPARISON_KEY = "comparison";
+    private static final String NBT_MODE_KEY = "nbt_mode";
 
     private @Nullable GridKey key;
     private long threshold;
     private Comparison comparison = Comparison.AT_LEAST;
+    private NbtMode nbtMode = NbtMode.MATCH;
     private int timer;
     private boolean recheck = true;
 
@@ -65,6 +72,15 @@ public class StockDetectorBlockEntity extends BlockEntity {
         changed();
     }
 
+    public NbtMode nbtMode() {
+        return nbtMode;
+    }
+
+    public void cycleNbtMode() {
+        nbtMode = nbtMode.next();
+        changed();
+    }
+
     private void changed() {
         recheck = true;
         setChanged();
@@ -93,13 +109,31 @@ public class StockDetectorBlockEntity extends BlockEntity {
         if (network == null || !network.isOnline()) {
             return false;
         }
-        long amount = 0;
-        if (key instanceof GridKey.ItemKey item) {
-            amount = network.items().getAmount(item.resource());
-        } else if (key instanceof GridKey.FluidKey fluid) {
-            amount = network.fluids().getAmount(fluid.resource());
+        return comparison.test(amount(network, key), threshold);
+    }
+
+    private long amount(Network network, GridKey key) {
+        if (nbtMode == NbtMode.MATCH) {
+            if (key instanceof GridKey.ItemKey item) {
+                return network.items().getAmount(item.resource());
+            }
+            return key instanceof GridKey.FluidKey fluid ? network.fluids().getAmount(fluid.resource()) : 0;
         }
-        return comparison.test(amount, threshold);
+        long total = 0;
+        if (key instanceof GridKey.ItemKey item) {
+            for (Map.Entry<ItemResource, Long> entry : network.items().snapshot().entrySet()) {
+                if (entry.getKey().getItem() == item.resource().getItem()) {
+                    total += entry.getValue();
+                }
+            }
+        } else if (key instanceof GridKey.FluidKey fluid) {
+            for (Map.Entry<FluidResource, Long> entry : network.fluids().snapshot().entrySet()) {
+                if (entry.getKey().getFluid() == fluid.resource().getFluid()) {
+                    total += entry.getValue();
+                }
+            }
+        }
+        return total;
     }
 
     @Override
@@ -110,6 +144,7 @@ public class StockDetectorBlockEntity extends BlockEntity {
         }
         output.putLong(THRESHOLD_KEY, threshold);
         output.putInt(COMPARISON_KEY, comparison.ordinal());
+        output.putInt(NBT_MODE_KEY, nbtMode.ordinal());
     }
 
     @Override
@@ -120,6 +155,9 @@ public class StockDetectorBlockEntity extends BlockEntity {
         int ordinal = input.getIntOr(COMPARISON_KEY, 0);
         Comparison[] values = Comparison.values();
         comparison = ordinal >= 0 && ordinal < values.length ? values[ordinal] : Comparison.AT_LEAST;
+        int nbt = input.getIntOr(NBT_MODE_KEY, 0);
+        NbtMode[] nbtModes = NbtMode.values();
+        nbtMode = nbt >= 0 && nbt < nbtModes.length ? nbtModes[nbt] : NbtMode.MATCH;
         recheck = true;
     }
 

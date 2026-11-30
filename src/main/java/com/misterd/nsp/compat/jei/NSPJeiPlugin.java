@@ -83,5 +83,11 @@ public class NSPJeiPlugin implements IModPlugin {
             }
         });
         registration.addGhostIngredientHandler(StockDetectorScreen.class, new StockDetectorGhostHandler());
+        registration.addGuiContainerHandler(StockDetectorScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(StockDetectorScreen screen) {
+                return screen.getExtraAreas();
+            }
+        });
     }
 }
