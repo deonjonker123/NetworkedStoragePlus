@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -145,7 +146,9 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
         int y = topPos + SLOT_Y;
         GridKey key = detector.key();
         if (key instanceof GridKey.ItemKey item) {
-            graphics.item(item.resource().toStack(), x, y);
+            ItemStack stack = item.resource().toStack();
+            graphics.item(stack, x, y);
+            graphics.itemDecorations(font, stack, x, y);
         } else if (key instanceof GridKey.FluidKey fluid) {
             FluidSprites.draw(graphics, fluid.resource(), x, y, SLOT_SIZE, SLOT_SIZE);
         }

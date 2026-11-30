@@ -409,7 +409,9 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             GridEntry entry = entryAt(slot);
             if (entry != null) {
                 if (entry.key() instanceof GridKey.ItemKey item) {
-                    graphics.item(item.resource().toStack(), x, y);
+                    ItemStack stack = item.resource().toStack();
+                    graphics.item(stack, x, y);
+                    graphics.itemDecorations(font, stack, x, y);
                     if (entry.amount() > 1) {
                         extractCount(graphics, CountFormat.items(entry.amount()), x, y);
                     }

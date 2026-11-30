@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -210,7 +211,9 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             GridKey key = settings.filter(slot);
             long stock = stocking ? settings.stock(slot) : 0;
             if (key instanceof GridKey.ItemKey item) {
-                graphics.item(item.resource().toStack(), x, y);
+                ItemStack stack = item.resource().toStack();
+                graphics.item(stack, x, y);
+                graphics.itemDecorations(font, stack, x, y);
                 if (stock > 0) {
                     extractCount(graphics, CountFormat.items(stock), x, y);
                 }
