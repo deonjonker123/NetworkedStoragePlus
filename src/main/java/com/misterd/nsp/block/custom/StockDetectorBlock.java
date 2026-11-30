@@ -3,11 +3,12 @@ package com.misterd.nsp.block.custom;
 import com.misterd.nsp.blockentity.NSPBlockEntities;
 import com.misterd.nsp.blockentity.custom.StockDetectorBlockEntity;
 import com.misterd.nsp.gui.custom.StockDetectorMenu;
-import com.misterd.nsp.network.NetworkPlacement;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -27,17 +28,25 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-public class StockDetectorBlock extends NetworkBlock implements EntityBlock {
+public class StockDetectorBlock extends ConnectableBlock implements EntityBlock {
     public static final MapCodec<StockDetectorBlock> CODEC = simpleCodec(StockDetectorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final int SIGNAL = 15;
+    private static final double TIP_OFFSET = 0.38;
+    private static final double SPREAD = 0.3;
+    private static final VoxelShape CORE = Block.box(5.5, 5.5, 5.5, 10.5, 10.5, 10.5);
+    private static final VoxelShape STICK = Block.box(6.5, 6.5, 4, 9.5, 9.5, 6);
+    private static final VoxelShape HEAD = Block.box(6, 6, 0, 10, 10, 4);
+    private static final VoxelShape ARM = Block.box(6, 6, 0, 10, 10, 5.5);
 
     public StockDetectorBlock(Properties properties) {
-        super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
+        super(Shapes.or(CORE, STICK, HEAD), ARM, properties);
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
     }
 
     @Override
@@ -47,22 +56,33 @@ public class StockDetectorBlock extends NetworkBlock implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(FACING, POWERED);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return NetworkPlacement.check(context, defaultBlockState().setValue(FACING, context.getClickedFace().getOpposite()));
+    protected Direction bodyFacing(BlockState state) {
+        return state.getValue(FACING);
+    }
+
+    @Override
+    public boolean connectsTo(BlockState state, Direction side) {
+        return side != state.getValue(FACING);
+    }
+
+    @Override
+    protected BlockState placementState(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getClickedFace().getOpposite());
     }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return super.rotate(state, rotation).setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        return super.mirror(state, mirror).setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override
@@ -88,8 +108,25 @@ public class StockDetectorBlock extends NetworkBlock implements EntityBlock {
     }
 
     @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(POWERED)) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        double x = pos.getX() + 0.5 + facing.getStepX() * TIP_OFFSET + (random.nextDouble() - 0.5) * SPREAD;
+        double y = pos.getY() + 0.5 + facing.getStepY() * TIP_OFFSET + (random.nextDouble() - 0.5) * SPREAD;
+        double z = pos.getZ() + 0.5 + facing.getStepZ() * TIP_OFFSET + (random.nextDouble() - 0.5) * SPREAD;
+        level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0, 0, 0);
+    }
+
+    @Override
     protected boolean isSignalSource(BlockState state) {
         return true;
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        return direction != null && direction.getAxis() == state.getValue(FACING).getAxis();
     }
 
     @Override

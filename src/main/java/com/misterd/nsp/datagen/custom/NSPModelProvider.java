@@ -69,12 +69,15 @@ public class NSPModelProvider extends ModelProvider {
     }
 
     private void stockDetector(BlockModelGenerators blockModels, Block block) {
-        Identifier off = ModelTemplates.CUBE.create(block, frontAndSides("stock_detector_front", "stock_detector_side"), blockModels.modelOutput);
-        Identifier on = ModelTemplates.CUBE.createWithSuffix(block, "_on", frontAndSides("stock_detector_front_on", "stock_detector_side_on"), blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
-                .with(BlockModelGenerators.createBooleanModelDispatch(StockDetectorBlock.POWERED, BlockModelGenerators.plainVariant(on), BlockModelGenerators.plainVariant(off)))
-                .with(BlockModelGenerators.ROTATION_FACING));
-        blockModels.registerSimpleItemModel(block, off);
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block)
+                .with(BlockModelGenerators.plainVariant(location("stock_detector_core")));
+        for (Direction direction : Direction.values()) {
+            generator.with(BlockModelGenerators.condition().term(StockDetectorBlock.FACING, direction).term(StockDetectorBlock.POWERED, false), arm("stock_detector_torch", direction));
+            generator.with(BlockModelGenerators.condition().term(StockDetectorBlock.FACING, direction).term(StockDetectorBlock.POWERED, true), arm("stock_detector_torch_on", direction));
+        }
+        arms(generator, "_cable_arm");
+        blockModels.blockStateOutput.accept(generator);
+        blockModels.registerSimpleItemModel(block, location("stock_detector"));
     }
 
     private static TextureMapping frontAndSides(String front, String side) {

@@ -46,7 +46,7 @@ public class NSPBlocks {
             id -> new ExportCableBlock(part(id, 0.5F)));
 
     public static final DeferredBlock<StockDetectorBlock> STOCK_DETECTOR = registerBlock("stock_detector",
-            id -> new StockDetectorBlock(machine(id)));
+            id -> new StockDetectorBlock(part(id, 0.5F).lightLevel(state -> state.getValue(StockDetectorBlock.POWERED) ? 7 : 0)));
 
     public static final DeferredBlock<Block> NEXIUM_ALLOY_BLOCK = registerBlock("nexium_alloy_block",
             id -> new Block(BlockBehaviour.Properties.of()

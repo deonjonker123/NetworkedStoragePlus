@@ -1,50 +1,180 @@
 {
-  "variants": {
-    "facing=down,powered=false": {
-      "model": "nsp:block/stock_detector",
-      "x": 90
+  "multipart": [
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_core"
+      }
     },
-    "facing=down,powered=true": {
-      "model": "nsp:block/stock_detector_on",
-      "x": 90
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "powered": "false"
+      }
     },
-    "facing=east,powered=false": {
-      "model": "nsp:block/stock_detector",
-      "y": 90
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "powered": "true"
+      }
     },
-    "facing=east,powered=true": {
-      "model": "nsp:block/stock_detector_on",
-      "y": 90
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "powered": "false"
+      }
     },
-    "facing=north,powered=false": {
-      "model": "nsp:block/stock_detector"
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "powered": "true"
+      }
     },
-    "facing=north,powered=true": {
-      "model": "nsp:block/stock_detector_on"
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "false"
+      }
     },
-    "facing=south,powered=false": {
-      "model": "nsp:block/stock_detector",
-      "y": 180
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "true"
+      }
     },
-    "facing=south,powered=true": {
-      "model": "nsp:block/stock_detector_on",
-      "y": 180
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "false"
+      }
     },
-    "facing=up,powered=false": {
-      "model": "nsp:block/stock_detector",
-      "x": 270
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "true"
+      }
     },
-    "facing=up,powered=true": {
-      "model": "nsp:block/stock_detector_on",
-      "x": 270
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "false"
+      }
     },
-    "facing=west,powered=false": {
-      "model": "nsp:block/stock_detector",
-      "y": 270
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "true"
+      }
     },
-    "facing=west,powered=true": {
-      "model": "nsp:block/stock_detector_on",
-      "y": 270
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/stock_detector_torch_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "nsp:block/_cable_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
     }
-  }
+  ]
 }
