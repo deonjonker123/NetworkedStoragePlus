@@ -128,31 +128,6 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         return total;
     }
 
-    private boolean outranked(ServerLevel level, Network network, GridKey key) {
-        for (NetworkTicker ticker : network.tickers()) {
-            if (ticker != this && ticker instanceof ExportCableBlockEntity other && !other.isRemoved()
-                    && other.settings.priority() > settings.priority() && other.accepts(level, network, key)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean accepts(ServerLevel level, Network network, GridKey key) {
-        if (!isActive(level) || network.isStorageTarget(targetPos()) || !settings.allows(key, false)) {
-            return false;
-        }
-        if (key instanceof GridKey.ItemKey item) {
-            ResourceHandler<ItemResource> handler = itemHandler();
-            return hasRoom(handler, item.resource()) && shortfall(handler, item.resource(), key) > 0;
-        }
-        if (key instanceof GridKey.FluidKey fluid) {
-            ResourceHandler<FluidResource> handler = fluidHandler();
-            return hasRoom(handler, fluid.resource()) && shortfall(handler, fluid.resource(), key) > 0;
-        }
-        return false;
-    }
-
     private static <R extends Resource> boolean hasRoom(@Nullable ResourceHandler<R> handler, R resource) {
         if (handler == null) {
             return false;
