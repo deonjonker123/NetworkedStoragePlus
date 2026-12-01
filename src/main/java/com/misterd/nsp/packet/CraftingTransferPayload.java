@@ -15,7 +15,7 @@ public record CraftingTransferPayload(int containerId, List<List<ItemStack>> inp
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CraftingTransferPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, CraftingTransferPayload::containerId,
-            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), CraftingTransferPayload::inputs,
+            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(1024)).apply(ByteBufCodecs.list(9)), CraftingTransferPayload::inputs,
             ByteBufCodecs.BOOL, CraftingTransferPayload::max,
             CraftingTransferPayload::new);
 

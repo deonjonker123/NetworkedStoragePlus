@@ -1,5 +1,6 @@
 package com.misterd.nsp.network;
 
+import com.misterd.nsp.block.custom.ConnectableBlock;
 import com.misterd.nsp.block.custom.ControllerBlock;
 import com.misterd.nsp.block.custom.NetworkNode;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -15,12 +16,13 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
-public record NetworkScan(Set<BlockPos> nodes, int controllers, int[] counts, LongSet chunks, LongSet frontier, boolean truncated) {
+public record NetworkScan(Set<BlockPos> nodes, int controllers, int[] counts, LongSet chunks, LongSet frontier, LongSet reach, boolean truncated) {
     public static NetworkScan of(Level level, BlockPos start, BlockState startState, int limit) {
         Set<BlockPos> nodes = new HashSet<>();
         int[] counts = new int[NodeKind.values().length];
         LongSet chunks = new LongOpenHashSet();
         LongSet frontier = new LongOpenHashSet();
+        LongSet reach = new LongOpenHashSet();
         Deque<BlockPos> queue = new ArrayDeque<>();
         int controllers = 0;
         BlockPos origin = start.immutable();
@@ -40,19 +42,30 @@ public record NetworkScan(Set<BlockPos> nodes, int controllers, int[] counts, Lo
                     continue;
                 }
                 if (!level.isLoaded(next)) {
-                    frontier.add(ChunkPos.pack(next));
+                    long chunk = ChunkPos.pack(next);
+                    frontier.add(chunk);
+                    if (reaches(state, direction)) {
+                        reach.add(chunk);
+                    }
                     continue;
                 }
                 if (!NetworkNode.linked(state, level.getBlockState(next), direction)) {
                     continue;
                 }
                 if (nodes.size() >= limit) {
-                    return new NetworkScan(nodes, controllers, counts, chunks, frontier, true);
+                    return new NetworkScan(nodes, controllers, counts, chunks, frontier, reach, true);
                 }
                 nodes.add(next);
                 queue.add(next);
             }
         }
-        return new NetworkScan(nodes, controllers, counts, chunks, frontier, false);
+        return new NetworkScan(nodes, controllers, counts, chunks, frontier, reach, false);
+    }
+
+    private static boolean reaches(BlockState state, Direction direction) {
+        if (state.getBlock() instanceof ConnectableBlock) {
+            return state.getValue(ConnectableBlock.CONNECTIONS.get(direction));
+        }
+        return true;
     }
 }

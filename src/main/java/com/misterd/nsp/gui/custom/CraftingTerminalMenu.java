@@ -173,12 +173,13 @@ public class CraftingTerminalMenu extends TerminalMenu {
                 return;
             }
         }
+        Map<ItemResource, Long> stock = network == null ? Map.of() : network.items().snapshot();
         int size = Math.min(inputs.size(), craftSlots.getContainerSize());
         ItemResource[] chosen = new ItemResource[size];
         Map<ItemResource, Integer> demand = new HashMap<>();
         int target = max ? 64 : 1;
         for (int i = 0; i < size; i++) {
-            chosen[i] = choose(network, inputs.get(i));
+            chosen[i] = choose(stock, inputs.get(i));
             if (chosen[i] != null) {
                 demand.merge(chosen[i], 1, Integer::sum);
                 if (max) {
@@ -188,7 +189,7 @@ public class CraftingTerminalMenu extends TerminalMenu {
         }
         Map<ItemResource, Integer> share = new HashMap<>();
         for (Map.Entry<ItemResource, Integer> entry : demand.entrySet()) {
-            long available = available(network, entry.getKey());
+            long available = available(stock, entry.getKey());
             share.put(entry.getKey(), (int) Math.min(target, Math.max(1, available / entry.getValue())));
         }
         suppressUpdates = true;
@@ -209,12 +210,12 @@ public class CraftingTerminalMenu extends TerminalMenu {
         requestSync();
     }
 
-    private @Nullable ItemResource choose(@Nullable Network network, List<ItemStack> alternatives) {
+    private @Nullable ItemResource choose(Map<ItemResource, Long> stock, List<ItemStack> alternatives) {
         ItemResource best = null;
         long bestAmount = 0;
         for (ItemStack alternative : alternatives) {
             ItemResource resource = ItemResource.of(alternative);
-            long amount = network == null ? 0 : network.items().getAmount(resource);
+            long amount = stock.getOrDefault(resource, 0L);
             if (amount > bestAmount) {
                 best = resource;
                 bestAmount = amount;
@@ -232,9 +233,8 @@ public class CraftingTerminalMenu extends TerminalMenu {
         return null;
     }
 
-    private long available(@Nullable Network network, ItemResource resource) {
-        long amount = network == null ? 0 : network.items().getAmount(resource);
-        return amount + inventoryCount(resource);
+    private long available(Map<ItemResource, Long> stock, ItemResource resource) {
+        return stock.getOrDefault(resource, 0L) + inventoryCount(resource);
     }
 
     private int inventoryCount(ItemResource resource) {

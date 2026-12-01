@@ -9,6 +9,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -84,20 +87,57 @@ public class NetworkManager {
         }
         network.clearStorages();
         if (network.isOnline()) {
+            Map<BlockPos, LinkCableBlockEntity> links = new HashMap<>();
             for (BlockPos pos : network.nodes()) {
                 BlockEntity blockEntity = level.getBlockEntity(pos);
+                if (blockEntity instanceof LinkCableBlockEntity link) {
+                    BlockPos target = link.targetPos();
+                    network.addStorageTarget(target);
+                    BlockPos partner = chestPartner(target);
+                    if (partner != null) {
+                        network.addStorageTarget(partner);
+                    }
+                    links.merge(storageKey(target, partner), link, (kept, candidate) ->
+                            candidate.getSettings().priority() > kept.getSettings().priority() ? candidate : kept);
+                    continue;
+                }
                 if (blockEntity instanceof StorageProvider provider) {
                     provider.provideStorages(network);
                 }
                 if (blockEntity instanceof NetworkTicker ticker) {
                     network.addTicker(ticker);
                 }
-                if (blockEntity instanceof LinkCableBlockEntity link) {
-                    network.addStorageTarget(link.targetPos());
-                }
+            }
+            for (LinkCableBlockEntity link : links.values()) {
+                link.provideStorages(network);
             }
         }
         network.sortStorages();
+    }
+
+    private static BlockPos storageKey(BlockPos target, @Nullable BlockPos partner) {
+        return partner != null && partner.compareTo(target) < 0 ? partner : target;
+    }
+
+    private @Nullable BlockPos chestPartner(BlockPos target) {
+        if (!level.isLoaded(target)) {
+            return null;
+        }
+        BlockState state = level.getBlockState(target);
+        if (!state.hasProperty(BlockStateProperties.CHEST_TYPE) || !state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return null;
+        }
+        ChestType type = state.getValue(BlockStateProperties.CHEST_TYPE);
+        if (type == ChestType.SINGLE) {
+            return null;
+        }
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        BlockPos partner = target.relative(type == ChestType.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
+        if (!level.isLoaded(partner)) {
+            return null;
+        }
+        BlockState other = level.getBlockState(partner);
+        return other.is(state.getBlock()) && other.getValue(BlockStateProperties.CHEST_TYPE) == type.getOpposite() ? partner : null;
     }
 
     public void chunkLoaded(long chunk) {

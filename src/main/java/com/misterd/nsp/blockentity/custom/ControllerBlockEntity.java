@@ -85,6 +85,7 @@ public class ControllerBlockEntity extends BlockEntity {
             wanted.add(ChunkPos.pack(worldPosition));
             if (network != null) {
                 wanted.addAll(network.chunks());
+                wanted.addAll(network.reach());
             }
         }
         if (wanted.equals(forcedChunks)) {

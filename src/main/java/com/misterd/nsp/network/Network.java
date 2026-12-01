@@ -23,6 +23,7 @@ public class Network implements StorageCollector {
     private int[] counts = new int[NodeKind.values().length];
     private LongSet chunks = LongSets.EMPTY_SET;
     private LongSet frontier = LongSets.EMPTY_SET;
+    private LongSet reach = LongSets.EMPTY_SET;
     private NetworkStatus status = NetworkStatus.ONLINE;
     private boolean dirty = true;
 
@@ -53,6 +54,10 @@ public class Network implements StorageCollector {
 
     public LongSet frontier() {
         return frontier;
+    }
+
+    public LongSet reach() {
+        return reach;
     }
 
     public NetworkStatus status() {
@@ -107,6 +112,7 @@ public class Network implements StorageCollector {
         counts = scan.counts();
         chunks = scan.chunks();
         frontier = scan.frontier();
+        reach = scan.reach();
         if (scan.controllers() > 1) {
             status = NetworkStatus.MULTIPLE_CONTROLLERS;
         } else if (scan.truncated()) {

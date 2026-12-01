@@ -32,14 +32,18 @@ public class StorageList<R extends Resource> {
             while (end < entries.size() && entries.get(end).priority() == priority) {
                 end++;
             }
+            boolean[] offered = new boolean[end - start];
             for (int i = start; i < end && remaining > 0; i++) {
                 NetworkStorage<R> storage = entries.get(i).storage();
                 if (storage.holds(resource)) {
+                    offered[i - start] = true;
                     remaining -= storage.insert(resource, remaining, simulate);
                 }
             }
             for (int i = start; i < end && remaining > 0; i++) {
-                remaining -= entries.get(i).storage().insert(resource, remaining, simulate);
+                if (!offered[i - start]) {
+                    remaining -= entries.get(i).storage().insert(resource, remaining, simulate);
+                }
             }
             start = end;
         }
