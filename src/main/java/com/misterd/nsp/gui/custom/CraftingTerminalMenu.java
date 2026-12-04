@@ -44,7 +44,7 @@ public class CraftingTerminalMenu extends TerminalMenu {
     private static final int RESULT_X = 116;
     private static final int RESULT_OFFSET = 28;
     private static final int RESULT_SLOT = PLAYER_SLOTS;
-    private static final int GRID_START = RESULT_SLOT + 1;
+    public static final int GRID_START = RESULT_SLOT + 1;
     private static final int GRID_END = GRID_START + 9;
 
     private final CraftingContainer craftSlots = new TransientCraftingContainer(this, 3, 3);

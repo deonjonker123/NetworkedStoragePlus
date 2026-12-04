@@ -30,5 +30,19 @@ Networked Storage. Connect chests and other inventories and access them from a c
     ordering="NONE"
     side="BOTH"
 
+[[dependencies.${mod_id}]]
+    modId="craftingtweaks"
+    type="optional"
+    versionRange="[26.1.2.4,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="balm"
+    type="optional"
+    versionRange="[26.1.2.16,)"
+    ordering="NONE"
+    side="BOTH"
+
 [[accessTransformers]]
-file="META-INF/accesstransformer.cfg"
+    file="META-INF/accesstransformer.cfg"

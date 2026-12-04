@@ -32,6 +32,13 @@ repositories {
         name = "Illusive Soulworks maven"
         url = "https://maven.theillusivec4.top/"
     }
+    maven {
+        url "https://maven.twelveiterations.com/repository/maven-public/"
+
+        content {
+            includeGroup "net.blay09.mods"
+        }
+    }
 }
 
 base {
@@ -85,6 +92,9 @@ dependencies {
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api")
     runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}")
+    compileOnly "net.blay09.mods:craftingtweaks-common:${ct_version}"
+    implementation "net.blay09.mods:craftingtweaks-neoforge:${ct_version}"
+    implementation "net.blay09.mods:balm-neoforge:${balm_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

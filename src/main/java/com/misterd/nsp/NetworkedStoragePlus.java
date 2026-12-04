@@ -2,6 +2,7 @@ package com.misterd.nsp;
 
 import com.misterd.nsp.block.NSPBlocks;
 import com.misterd.nsp.blockentity.NSPBlockEntities;
+import com.misterd.nsp.compat.crafting_tweaks.CraftingTweaksCompat;
 import com.misterd.nsp.component.NSPDataComponents;
 import com.misterd.nsp.config.NSPClientConfig;
 import com.misterd.nsp.config.NSPCommonConfig;
@@ -17,9 +18,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -38,6 +41,11 @@ public class NetworkedStoragePlus {
         NSPMenuTypes.register(modEventBus);
         NSPDataComponents.register(modEventBus);
         NSPConditions.register(modEventBus);
+
+        if (ModList.get().isLoaded("craftingtweaks")) {
+            modEventBus.addListener((FMLCommonSetupEvent event) ->
+                    event.enqueueWork(CraftingTweaksCompat::init));
+        }
     }
 
     @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
