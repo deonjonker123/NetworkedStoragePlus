@@ -94,7 +94,7 @@ dependencies {
     runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}")
     compileOnly "net.blay09.mods:craftingtweaks-common:${ct_version}"
     implementation "net.blay09.mods:craftingtweaks-neoforge:${ct_version}"
-    implementation "net.blay09.mods:balm-neoforge:${balm_version}"
+    localRuntime "net.blay09.mods:balm-neoforge:${balm_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
