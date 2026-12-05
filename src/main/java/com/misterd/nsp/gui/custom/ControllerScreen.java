@@ -41,9 +41,9 @@ public class ControllerScreen extends AbstractContainerScreen<ControllerMenu> {
     private static final int RANGE_Y = 53;
     private static final double WARNING_RATIO = 0.9;
     private static final int INVENTORY_LABEL_OFFSET = 11;
-    private static final int TITLE_COLOR = 0xFF404040;
-    private static final int LABEL_COLOR = 0xFF404040;
-    private static final int VALUE_COLOR = 0xFF404040;
+    private static final int TITLE_COLOR = 0xFF8b8b8b;
+    private static final int LABEL_COLOR = 0xFF8b8b8b;
+    private static final int VALUE_COLOR = 0xFF8b8b8b;
     private static final int DIM_COLOR = 0xFF8B8B8B;
     private static final int ONLINE_COLOR = 0xFF0066a1;
     private static final int WARNING_COLOR = 0xFF8c5c01;

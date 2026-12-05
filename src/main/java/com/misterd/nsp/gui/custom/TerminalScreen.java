@@ -46,7 +46,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private static final int TITLE_BAR_WIDTH = 145;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
-    private static final int TITLE_COLOR = 0xFF404040;
+    private static final int TITLE_COLOR = 0xFF8b8b8b;
     private static final int SEARCH_X = 19;
     private static final int SEARCH_Y = 9;
     private static final int SEARCH_WIDTH = 146;
@@ -104,7 +104,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private static final int FOCUS_OFF_V = 53;
     private static final int SPLIT_V = 170;
     private static final int LABEL_GAP = 11;
-    private static final int LABEL_COLOR = 0xFF404040;
+    private static final int LABEL_COLOR = 0xFF8b8b8b;
     private static final int INVENTORY_LABEL_OFFSET = 11;
 
     private final Map<GridKey, String> names = new HashMap<>();

@@ -36,8 +36,8 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
     private static final int TITLE_BAR_WIDTH = 145;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int TITLE_TEXT_Y = 6;
-    private static final int TITLE_COLOR = 0xFF404040;
-    private static final int LABEL_COLOR = 0xFF404040;
+    private static final int TITLE_COLOR = 0xFF8b8b8b;
+    private static final int LABEL_COLOR = 0xFF8b8b8b;
     private static final int EDIT_BOX_COLOR = 0xFFF2F2F2;
     private static final int INVENTORY_LABEL_OFFSET = 11;
     private static final int HOVER_COLOR = 0x80FFFFFF;

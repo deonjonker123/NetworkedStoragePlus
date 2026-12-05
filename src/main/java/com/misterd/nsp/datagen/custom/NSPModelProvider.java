@@ -40,9 +40,6 @@ public class NSPModelProvider extends ModelProvider {
 
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        blockModels.createTrivialCube(NSPBlocks.CONTROLLER.get());
-        terminal(blockModels, NSPBlocks.TERMINAL.get(), "terminal_front");
-        terminal(blockModels, NSPBlocks.CRAFTING_TERMINAL.get(), "crafting_terminal_front");
         stockDetector(blockModels, NSPBlocks.STOCK_DETECTOR.get());
 
         cable(blockModels, NSPBlocks.CABLE.get());
@@ -78,33 +75,6 @@ public class NSPModelProvider extends ModelProvider {
         arms(generator, "_cable_arm");
         blockModels.blockStateOutput.accept(generator);
         blockModels.registerSimpleItemModel(block, location("stock_detector"));
-    }
-
-    private static TextureMapping frontAndSides(String front, String side) {
-        Material sideTexture = texture(side);
-        return new TextureMapping()
-                .put(TextureSlot.NORTH, texture(front))
-                .put(TextureSlot.SOUTH, sideTexture)
-                .put(TextureSlot.EAST, sideTexture)
-                .put(TextureSlot.WEST, sideTexture)
-                .put(TextureSlot.UP, sideTexture)
-                .put(TextureSlot.DOWN, sideTexture)
-                .put(TextureSlot.PARTICLE, sideTexture);
-    }
-
-    private void terminal(BlockModelGenerators blockModels, Block block, String front) {
-        TextureMapping textures = new TextureMapping()
-                .put(TextureSlot.NORTH, texture(front))
-                .put(TextureSlot.SOUTH, texture("back"))
-                .put(TextureSlot.EAST, texture("side"))
-                .put(TextureSlot.WEST, texture("side"))
-                .put(TextureSlot.UP, texture("top"))
-                .put(TextureSlot.DOWN, texture("bottom"))
-                .put(TextureSlot.PARTICLE, texture("side"));
-        Identifier model = ModelTemplates.CUBE.create(block, textures, blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
-                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-        blockModels.registerSimpleItemModel(block, model);
     }
 
     private void cable(BlockModelGenerators blockModels, Block block) {
@@ -158,9 +128,5 @@ public class NSPModelProvider extends ModelProvider {
 
     private static Identifier location(String name) {
         return Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "block/" + name);
-    }
-
-    private static Material texture(String name) {
-        return new Material(location(name));
     }
 }
