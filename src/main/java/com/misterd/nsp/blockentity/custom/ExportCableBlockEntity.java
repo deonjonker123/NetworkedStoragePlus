@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
@@ -51,25 +52,48 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         if (itemBudget <= 0 && fluidBudget <= 0) {
             return;
         }
-        List<ExportCableBlockEntity> higher = higherPriority(level, network);
-        for (GridKey key : candidates(network, level.getRandom())) {
-            if (!settings.allows(key, false)) {
-                continue;
-            }
+        Map<ItemResource, Long> storedItems = itemBudget > 0 ? network.items().snapshot() : Map.of();
+        Map<FluidResource, Long> storedFluids = fluidBudget > 0 ? network.fluids().snapshot() : Map.of();
+        List<ExportCableBlockEntity> higher = null;
+        for (GridKey key : candidates(storedItems, storedFluids, level.getRandom())) {
             if (key instanceof GridKey.ItemKey item && itemBudget > 0) {
-                long amount = Math.min(itemBudget, shortfall(items, item.resource(), key));
-                if (amount > 0 && !outranked(higher, key)) {
-                    itemBudget -= DeviceTransfer.push(items, network.items(), item.resource(), amount);
+                long amount = exportable(items, storedItems, item.resource(), key, itemBudget);
+                if (amount > 0) {
+                    if (higher == null) {
+                        higher = higherPriority(level, network);
+                    }
+                    if (!outranked(higher, key)) {
+                        itemBudget -= DeviceTransfer.push(items, network.items(), item.resource(), amount);
+                    }
                 }
             } else if (key instanceof GridKey.FluidKey fluid && fluidBudget > 0) {
-                long amount = Math.min(fluidBudget, shortfall(fluids, fluid.resource(), key));
-                if (amount > 0 && !outranked(higher, key)) {
-                    fluidBudget -= DeviceTransfer.push(fluids, network.fluids(), fluid.resource(), amount);
+                long amount = exportable(fluids, storedFluids, fluid.resource(), key, fluidBudget);
+                if (amount > 0) {
+                    if (higher == null) {
+                        higher = higherPriority(level, network);
+                    }
+                    if (!outranked(higher, key)) {
+                        fluidBudget -= DeviceTransfer.push(fluids, network.fluids(), fluid.resource(), amount);
+                    }
                 }
             }
             if (itemBudget <= 0 && fluidBudget <= 0) {
                 break;
             }
+        }
+    }
+
+    private <R extends Resource> long exportable(ResourceHandler<R> handler, Map<R, Long> stored, R resource, GridKey key, long budget) {
+        long available = stored.getOrDefault(resource, 0L);
+        if (available <= 0 || !settings.allows(key, false)) {
+            return 0;
+        }
+        long amount = Math.min(Math.min(budget, available), shortfall(handler, resource, key));
+        if (amount <= 0) {
+            return 0;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            return handler.insert(resource, (int) Math.min(amount, Integer.MAX_VALUE), transaction);
         }
     }
 
@@ -153,12 +177,12 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         }
     }
 
-    private List<GridKey> candidates(Network network, RandomSource random) {
+    private List<GridKey> candidates(Map<ItemResource, Long> items, Map<FluidResource, Long> fluids, RandomSource random) {
         List<GridKey> candidates = new ArrayList<>();
         if (settings.filterMode() == FilterMode.BLOCK) {
-            candidates.addAll(networkKeys(network));
+            candidates.addAll(networkKeys(items, fluids));
         } else if (settings.nbtMode() == NbtMode.IGNORE) {
-            List<GridKey> stored = networkKeys(network);
+            List<GridKey> stored = networkKeys(items, fluids);
             Set<GridKey> listed = new LinkedHashSet<>();
             for (int i = 0; i < DeviceSettings.FILTER_SLOTS; i++) {
                 GridKey filter = settings.filter(i);
@@ -200,10 +224,10 @@ public class ExportCableBlockEntity extends ConfigurableCableBlockEntity {
         return candidates;
     }
 
-    private static List<GridKey> networkKeys(Network network) {
-        List<GridKey> keys = new ArrayList<>();
-        network.items().snapshot().keySet().forEach(resource -> keys.add(new GridKey.ItemKey(resource)));
-        network.fluids().snapshot().keySet().forEach(resource -> keys.add(new GridKey.FluidKey(resource)));
+    private static List<GridKey> networkKeys(Map<ItemResource, Long> items, Map<FluidResource, Long> fluids) {
+        List<GridKey> keys = new ArrayList<>(items.size() + fluids.size());
+        items.keySet().forEach(resource -> keys.add(new GridKey.ItemKey(resource)));
+        fluids.keySet().forEach(resource -> keys.add(new GridKey.FluidKey(resource)));
         return keys;
     }
 }

@@ -114,6 +114,11 @@ public class HandlerStorage<R extends Resource> implements NetworkStorage<R> {
     }
 
     @Override
+    public boolean visible(R resource) {
+        return handler.get() != null && canExtract.getAsBoolean() && filter.test(resource);
+    }
+
+    @Override
     public long capacity() {
         return 0;
     }

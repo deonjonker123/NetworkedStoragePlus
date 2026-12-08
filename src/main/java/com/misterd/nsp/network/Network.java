@@ -140,6 +140,8 @@ public class Network implements StorageCollector {
     }
 
     public void tick(ServerLevel level) {
+        items.tick();
+        fluids.tick();
         for (NetworkTicker ticker : List.copyOf(tickers)) {
             ticker.tickOnNetwork(level, this);
         }

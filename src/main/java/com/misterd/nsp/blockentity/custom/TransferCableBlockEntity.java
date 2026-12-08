@@ -9,8 +9,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class TransferCableBlockEntity extends DeviceCableBlockEntity implements NetworkTicker {
-    private int timer;
-
     protected TransferCableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -22,10 +20,9 @@ public abstract class TransferCableBlockEntity extends DeviceCableBlockEntity im
 
     @Override
     public void tickOnNetwork(ServerLevel level, Network network) {
-        if (!isActive(level) || ++timer < interval()) {
+        if (Math.floorMod(level.getGameTime() + worldPosition.hashCode(), interval()) != 0 || !isActive(level)) {
             return;
         }
-        timer = 0;
         if (!network.isStorageTarget(targetPos())) {
             transfer(level, network);
         }

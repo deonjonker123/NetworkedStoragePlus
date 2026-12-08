@@ -15,6 +15,8 @@ public interface NetworkStorage<R extends Resource> {
 
     boolean holds(R resource);
 
+    boolean visible(R resource);
+
     long stored();
 
     long capacity();

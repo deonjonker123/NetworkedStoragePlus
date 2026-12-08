@@ -38,7 +38,6 @@ public class StockDetectorBlockEntity extends BlockEntity {
     private long threshold;
     private Comparison comparison = Comparison.AT_LEAST;
     private NbtMode nbtMode = NbtMode.MATCH;
-    private int timer;
     private boolean recheck = true;
 
     public StockDetectorBlockEntity(BlockPos pos, BlockState state) {
@@ -90,10 +89,9 @@ public class StockDetectorBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, StockDetectorBlockEntity detector) {
-        if (!detector.recheck && ++detector.timer < NSPConfig.stockDetectorInterval()) {
+        if (!detector.recheck && Math.floorMod(level.getGameTime() + pos.hashCode(), NSPConfig.stockDetectorInterval()) != 0) {
             return;
         }
-        detector.timer = 0;
         detector.recheck = false;
         boolean powered = detector.evaluate(level);
         if (powered != state.getValue(StockDetectorBlock.POWERED) && state.getBlock() instanceof StockDetectorBlock block) {
