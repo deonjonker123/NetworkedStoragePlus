@@ -1,6 +1,5 @@
 package com.misterd.nsp.gui.custom;
 
-import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.compat.jei.JeiSearch;
 import com.misterd.nsp.config.NSPClientConfig;
 import com.misterd.nsp.packet.TerminalActionPayload;
@@ -33,8 +32,6 @@ import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
 public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScreen<T> {
-    protected static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/terminal_gui.png");
     private static final int GUI_WIDTH = 183;
     private static final int TOP_HEIGHT = 22;
     private static final int BOTTOM_V = 166;
@@ -83,16 +80,11 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     private static final int HANDLE_V = 35;
     private static final int HANDLE_WIDTH = 5;
     private static final int HANDLE_HEIGHT = 8;
-    private static final int PANEL_U = 0;
-    private static final int PANEL_V = 143;
-    private static final int PANEL_WIDTH = 29;
-    private static final int PANEL_HEIGHT = 112;
-    private static final int BUTTON_COUNT = 5;
-    private static final int PANEL_Y = 3;
-    private static final int BUTTON_X = 6;
-    private static final int BUTTON_Y = 6;
     private static final int BUTTON_SIZE = 18;
-    private static final int BUTTON_GAP = 2;
+    private static final int BASE_BUTTONS = 5;
+    private static final int THEME_LIGHT_U = 29;
+    private static final int THEME_DARK_U = 47;
+    private static final int THEME_V = 207;
     private static final int SORT_V = 35;
     private static final int VIEW_V = 53;
     private static final int DIRECTION_V = 71;
@@ -124,7 +116,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     }
 
     protected Identifier texture() {
-        return TEXTURE;
+        return GuiTextures.get("terminal_gui");
     }
 
     protected int bottomV() {
@@ -156,6 +148,33 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
 
     protected TooltipLines.@Nullable Tooltip sectionTooltip(double x, double y, boolean shift) {
         return null;
+    }
+
+    protected int extraButtons() {
+        return 0;
+    }
+
+    protected void clickExtraButton(int index) {
+    }
+
+    protected int[] extraButtonUv(int index) {
+        return new int[]{0, 0};
+    }
+
+    protected String extraButtonName(int index) {
+        return "";
+    }
+
+    protected String extraButtonKey(int index) {
+        return "";
+    }
+
+    private int buttonCount() {
+        return BASE_BUTTONS + extraButtons() + 1;
+    }
+
+    private boolean isThemeButton(int button) {
+        return button == buttonCount() - 1;
     }
 
     @Override
@@ -192,7 +211,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     }
 
     public List<Rect2i> getExtraAreas() {
-        return List.of(new Rect2i(leftPos - PANEL_WIDTH, topPos + PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT));
+        return List.of(ModePanel.area(leftPos, topPos, buttonCount()));
     }
 
     @Override
@@ -358,7 +377,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         rebuildIfNeeded();
         Identifier texture = texture();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
         graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
         for (int row = 0; row < rows; row++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos + TOP_HEIGHT + row * SLOT_SIZE, 0, TOP_HEIGHT, imageWidth, SLOT_SIZE, 256, 256);
@@ -377,15 +396,13 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
         }
         extractSearchBar(graphics);
         for (int row = 0; row < rows; row++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + GRID_X, topPos + GRID_Y + row * SLOT_SIZE, ROW_U, ROW_V, ROW_WIDTH, SLOT_SIZE, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + HANDLE_X, topPos + handleY(), HANDLE_U, HANDLE_V, HANDLE_WIDTH, HANDLE_HEIGHT, 256, 256);
-        int panelX = leftPos - PANEL_WIDTH;
-        int panelY = topPos + PANEL_Y;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, panelX, panelY, PANEL_U, PANEL_V, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
-        for (int i = 0; i < BUTTON_COUNT; i++) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + HANDLE_X, topPos + handleY(), HANDLE_U, HANDLE_V, HANDLE_WIDTH, HANDLE_HEIGHT, 256, 256);
+        ModePanel.drawBackground(graphics, leftPos, topPos, buttonCount());
+        for (int i = 0; i < buttonCount(); i++) {
             int[] uv = buttonUv(i);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, panelX + BUTTON_X, panelY + BUTTON_Y + i * (BUTTON_SIZE + BUTTON_GAP), uv[0], uv[1], BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+            ModePanel.drawButton(graphics, leftPos, topPos, i, uv[0], uv[1]);
         }
         extractSection(graphics, leftPos, topPos + sectionY());
         extractEntries(graphics, mouseX, mouseY);
@@ -393,11 +410,11 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
 
     private void extractSearchBar(GuiGraphicsExtractor graphics) {
         if (searchBox.isFocused()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + SEARCH_BAR_X, topPos + SEARCH_BAR_Y, HIGHLIGHT_U, HIGHLIGHT_V, SEARCH_BAR_WIDTH, SEARCH_BAR_HEIGHT, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + SEARCH_BAR_X, topPos + SEARCH_BAR_Y, HIGHLIGHT_U, HIGHLIGHT_V, SEARCH_BAR_WIDTH, SEARCH_BAR_HEIGHT, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + SEARCH_ICON_X, topPos + SEARCH_ICON_Y, SEARCH_ICON_U, SEARCH_ICON_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + SEARCH_ICON_X, topPos + SEARCH_ICON_Y, SEARCH_ICON_U, SEARCH_ICON_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
         if (!search.isEmpty()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + CLEAR_X, topPos + CLEAR_Y, CLEAR_U, CLEAR_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + CLEAR_X, topPos + CLEAR_Y, CLEAR_U, CLEAR_V, SEARCH_ICON_SIZE, SEARCH_ICON_SIZE, 256, 256);
         }
     }
 
@@ -483,6 +500,9 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+        if (searchBox.isFocused() && !isOverSearchBar(mouseX, mouseY)) {
+            setFocused(null);
+        }
         if (event.button() == 0 && isOverClear(mouseX, mouseY)) {
             clearSearch();
             playClick();
@@ -563,6 +583,10 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (searchBox.isFocused() && event.key() != GLFW.GLFW_KEY_ESCAPE) {
+            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+                setFocused(null);
+                return true;
+            }
             searchBox.keyPressed(event);
             return true;
         }
@@ -603,6 +627,11 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
                 rebuildWidgets();
             }
             default -> {
+                if (isThemeButton(button)) {
+                    NSPClientConfig.set(NSPClientConfig.GUI_DARK_MODE, !NSPClientConfig.GUI_DARK_MODE.get());
+                } else {
+                    clickExtraButton(button - BASE_BUTTONS);
+                }
             }
         }
         dirty = true;
@@ -614,7 +643,10 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             case 1 -> new int[]{NSPClientConfig.TERMINAL_VIEW.get().ordinal() * BUTTON_SIZE, VIEW_V};
             case 2 -> new int[]{NSPClientConfig.TERMINAL_DIRECTION.get().ordinal() * BUTTON_SIZE, DIRECTION_V};
             case 3 -> new int[]{FOCUS_U, NSPClientConfig.TERMINAL_AUTOFOCUS.get() ? FOCUS_ON_V : FOCUS_OFF_V};
-            default -> new int[]{NSPClientConfig.TERMINAL_SIZE.get().ordinal() * BUTTON_SIZE, SIZE_V};
+            case 4 -> new int[]{NSPClientConfig.TERMINAL_SIZE.get().ordinal() * BUTTON_SIZE, SIZE_V};
+            default -> isThemeButton(button)
+                    ? new int[]{NSPClientConfig.GUI_DARK_MODE.get() ? THEME_DARK_U : THEME_LIGHT_U, THEME_V}
+                    : extraButtonUv(button - BASE_BUTTONS);
         };
     }
 
@@ -624,7 +656,8 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             case 1 -> "gui.nsp.terminal.view";
             case 2 -> "gui.nsp.terminal.direction";
             case 3 -> "gui.nsp.terminal.autofocus";
-            default -> "gui.nsp.terminal.size";
+            case 4 -> "gui.nsp.terminal.size";
+            default -> isThemeButton(button) ? "gui.nsp.terminal.theme" : extraButtonName(button - BASE_BUTTONS);
         };
     }
 
@@ -634,7 +667,10 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
             case 1 -> NSPClientConfig.TERMINAL_VIEW.get().translationKey();
             case 2 -> NSPClientConfig.TERMINAL_DIRECTION.get().translationKey();
             case 3 -> NSPClientConfig.TERMINAL_AUTOFOCUS.get() ? "gui.nsp.terminal.autofocus.on" : "gui.nsp.terminal.autofocus.off";
-            default -> NSPClientConfig.TERMINAL_SIZE.get().translationKey();
+            case 4 -> NSPClientConfig.TERMINAL_SIZE.get().translationKey();
+            default -> isThemeButton(button)
+                    ? (NSPClientConfig.GUI_DARK_MODE.get() ? "gui.nsp.terminal.theme.dark" : "gui.nsp.terminal.theme.light")
+                    : extraButtonKey(button - BASE_BUTTONS);
         };
     }
 
@@ -645,16 +681,7 @@ public class TerminalScreen<T extends TerminalMenu> extends AbstractContainerScr
     }
 
     private int buttonAt(double mouseX, double mouseY) {
-        double x = mouseX - (leftPos - PANEL_WIDTH + BUTTON_X);
-        double y = mouseY - (topPos + PANEL_Y + BUTTON_Y);
-        if (x < 0 || x >= BUTTON_SIZE || y < 0) {
-            return -1;
-        }
-        int index = (int) (y / (BUTTON_SIZE + BUTTON_GAP));
-        if (index >= BUTTON_COUNT || y - index * (BUTTON_SIZE + BUTTON_GAP) >= BUTTON_SIZE) {
-            return -1;
-        }
-        return index;
+        return ModePanel.buttonAt(leftPos, topPos, buttonCount(), mouseX, mouseY);
     }
 
     private int slotAt(double mouseX, double mouseY) {

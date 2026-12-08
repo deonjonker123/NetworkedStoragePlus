@@ -1,5 +1,6 @@
 package com.misterd.nsp.block.custom;
 
+import com.misterd.nsp.blockentity.custom.CraftingTerminalBlockEntity;
 import com.misterd.nsp.gui.custom.CraftingTerminalMenu;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -7,10 +8,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
-public class CraftingTerminalBlock extends NetworkMachineBlock {
+public class CraftingTerminalBlock extends NetworkMachineBlock implements EntityBlock {
     public static final MapCodec<CraftingTerminalBlock> CODEC = simpleCodec(CraftingTerminalBlock::new);
 
     public CraftingTerminalBlock(Properties properties) {
@@ -23,9 +27,14 @@ public class CraftingTerminalBlock extends NetworkMachineBlock {
     }
 
     @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CraftingTerminalBlockEntity(pos, state);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new CraftingTerminalMenu(containerId, inventory, pos), getName()),
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CraftingTerminalBlockEntity terminal) {
+            player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new CraftingTerminalMenu(containerId, inventory, terminal), getName()),
                     buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.SUCCESS;

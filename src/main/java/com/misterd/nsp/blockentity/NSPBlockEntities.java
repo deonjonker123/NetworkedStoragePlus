@@ -26,6 +26,8 @@ public class NSPBlockEntities {
             () -> new BlockEntityType<>(ExportCableBlockEntity::new, NSPBlocks.EXPORT_CABLE.get()));
     public static final Supplier<BlockEntityType<StockDetectorBlockEntity>> STOCK_DETECTOR_BE = BLOCK_ENTITIES.register("stock_detector_be",
             () -> new BlockEntityType<>(StockDetectorBlockEntity::new, NSPBlocks.STOCK_DETECTOR.get()));
+    public static final Supplier<BlockEntityType<CraftingTerminalBlockEntity>> CRAFTING_TERMINAL_BE = BLOCK_ENTITIES.register("crafting_terminal_be",
+            () -> new BlockEntityType<>(CraftingTerminalBlockEntity::new, NSPBlocks.CRAFTING_TERMINAL.get()));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

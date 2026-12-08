@@ -1,16 +1,14 @@
 package com.misterd.nsp.gui.tooltip;
 
-import com.misterd.nsp.NetworkedStoragePlus;
+import com.misterd.nsp.gui.custom.GuiTextures;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class ClientHelpTooltip implements ClientTooltipComponent {
     public static final float SCALE = 0.75F;
-    private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int VALUE_GAP = 2;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
     private static final int ICON_U = 77;
@@ -59,7 +57,7 @@ public class ClientHelpTooltip implements ClientTooltipComponent {
         int helpY = y + valueHeight(font);
         int textHeight = (int) Math.ceil(data.help().size() * font.lineHeight * SCALE);
         if (data.icon()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, x, helpY + Math.max(0, (textHeight - ICON_SIZE) / 2), ICON_U, ICON_V, ICON_SIZE, ICON_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), x, helpY + Math.max(0, (textHeight - ICON_SIZE) / 2), ICON_U, ICON_V, ICON_SIZE, ICON_SIZE, 256, 256);
         }
         int textY = helpY + Math.max(0, (helpHeight(font) - textHeight) / 2);
         graphics.pose().pushMatrix();

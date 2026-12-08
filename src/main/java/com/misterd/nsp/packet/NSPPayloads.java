@@ -28,7 +28,7 @@ public class NSPPayloads {
         });
         registrar.playToServer(CraftingTransferPayload.TYPE, CraftingTransferPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player().containerMenu instanceof CraftingTerminalMenu menu && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
-                menu.transferRecipe(payload.inputs(), payload.max());
+                menu.transferRecipe(payload.recipe(), payload.inputs(), payload.max());
             }
         });
         registrar.playToServer(DeviceFilterPayload.TYPE, DeviceFilterPayload.STREAM_CODEC, (payload, context) -> {

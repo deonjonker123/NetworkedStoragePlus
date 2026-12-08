@@ -1,6 +1,5 @@
 package com.misterd.nsp.gui.custom;
 
-import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.blockentity.custom.StockDetectorBlockEntity;
 import com.misterd.nsp.packet.StockDetectorAmountPayload;
 import com.misterd.nsp.packet.StockDetectorKeyPayload;
@@ -16,7 +15,6 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -29,8 +27,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/stock_detector_gui.png");
-    private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 124;
     private static final int TITLE_BAR_WIDTH = 145;
@@ -130,16 +126,16 @@ public class StockDetectorScreen extends AbstractContainerScreen<StockDetectorMe
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + BOX_BG_X, topPos + BOX_BG_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.get("stock_detector_gui"), leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + BOX_BG_X, topPos + BOX_BG_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         StockDetectorBlockEntity detector = menu.detector();
         if (detector == null) {
             return;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + COMPARISON_X, topPos + COMPARISON_Y, COMPARISON_U[detector.comparison().ordinal()], COMPARISON_V, COMPARISON_SIZE, COMPARISON_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + COMPARISON_X, topPos + COMPARISON_Y, COMPARISON_U[detector.comparison().ordinal()], COMPARISON_V, COMPARISON_SIZE, COMPARISON_SIZE, 256, 256);
         ModePanel.drawBackground(graphics, leftPos, topPos, PANEL_BUTTONS);
         ModePanel.drawButton(graphics, leftPos, topPos, 0, NBT_MODE_U[detector.nbtMode().ordinal()], NBT_MODE_V);
         int x = leftPos + SLOT_X;

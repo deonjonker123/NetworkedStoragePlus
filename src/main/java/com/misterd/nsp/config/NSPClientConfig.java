@@ -13,6 +13,8 @@ public final class NSPClientConfig {
     public static final ModConfigSpec.EnumValue<SortDirection> TERMINAL_DIRECTION;
     public static final ModConfigSpec.EnumValue<TerminalSize> TERMINAL_SIZE;
     public static final ModConfigSpec.BooleanValue TERMINAL_AUTOFOCUS;
+    public static final ModConfigSpec.BooleanValue CRAFTING_CLEAR_ON_CLOSE;
+    public static final ModConfigSpec.BooleanValue GUI_DARK_MODE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -22,6 +24,10 @@ public final class NSPClientConfig {
         TERMINAL_DIRECTION = builder.comment("Sort direction").defineEnum("direction", SortDirection.DESCENDING);
         TERMINAL_SIZE = builder.comment("Terminal grid size").defineEnum("size", TerminalSize.SMALL);
         TERMINAL_AUTOFOCUS = builder.comment("Focus the search box when the terminal opens").define("autofocus", false);
+        CRAFTING_CLEAR_ON_CLOSE = builder.comment("Empty the crafting grid into the network when the crafting terminal closes").define("clear_grid_on_close", false);
+        builder.pop();
+        builder.push("gui");
+        GUI_DARK_MODE = builder.comment("Use dark textures for all mod GUIs").define("dark_mode", false);
         builder.pop();
         SPEC = builder.build();
     }

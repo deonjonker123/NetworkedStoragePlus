@@ -63,7 +63,7 @@ public class WirelessTerminalItem extends Item {
         }
         BlockPos pos = link.pos();
         player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> crafting
-                        ? new CraftingTerminalMenu(containerId, inventory, link)
+                        ? new CraftingTerminalMenu(containerId, inventory, link, stack)
                         : new TerminalMenu(containerId, inventory, link), stack.getHoverName()),
                 buf -> buf.writeBlockPos(pos));
         return true;

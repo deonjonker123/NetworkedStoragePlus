@@ -1,6 +1,5 @@
 package com.misterd.nsp.gui.custom;
 
-import com.misterd.nsp.NetworkedStoragePlus;
 import com.misterd.nsp.blockentity.custom.DeviceCableBlockEntity;
 import com.misterd.nsp.blockentity.custom.ExportCableBlockEntity;
 import com.misterd.nsp.blockentity.custom.LinkCableBlockEntity;
@@ -18,7 +17,6 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,8 +30,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/device_gui.png");
-    private static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(NetworkedStoragePlus.MODID, "textures/gui/widgets.png");
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 144;
     private static final int BACKGROUND_TOP = 47;
@@ -180,12 +176,12 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int top = BACKGROUND_TOP + menu.layoutOffset();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, top, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos + top, 0, BACKGROUND_TOP, imageWidth, BACKGROUND_BOTTOM, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + FILTER_X - 1, topPos + filterY() - 1, FILTER_ROW_U, FILTER_ROW_V, FILTER_ROW_WIDTH, DeviceMenu.SLOT_SIZE, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + (imageWidth - TITLE_BAR_WIDTH) / 2, topPos - TITLE_BAR_HEIGHT, 0, 0, TITLE_BAR_WIDTH, TITLE_BAR_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.get("device_gui"), leftPos, topPos, 0, 0, imageWidth, top, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.get("device_gui"), leftPos, topPos + top, 0, BACKGROUND_TOP, imageWidth, BACKGROUND_BOTTOM, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + FILTER_X - 1, topPos + filterY() - 1, FILTER_ROW_U, FILTER_ROW_V, FILTER_ROW_WIDTH, DeviceMenu.SLOT_SIZE, 256, 256);
         if (menu.hasUpgrades()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + imageWidth, topPos + UPGRADE_PANEL_Y, UPGRADE_PANEL_U, UPGRADE_PANEL_V, UPGRADE_PANEL_WIDTH, UPGRADE_PANEL_HEIGHT, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + imageWidth, topPos + UPGRADE_PANEL_Y, UPGRADE_PANEL_U, UPGRADE_PANEL_V, UPGRADE_PANEL_WIDTH, UPGRADE_PANEL_HEIGHT, 256, 256);
         }
         DeviceCableBlockEntity device = menu.device();
         if (device == null) {
@@ -198,9 +194,9 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             ModePanel.drawButton(graphics, leftPos, topPos, i, mode.u(), mode.v());
         }
         if (menu.hasPriority()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + BOX_X, topPos + BOX_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + DECREASE_X, topPos + BUTTON_Y, DECREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + BOX_X, topPos + BOX_Y, BOX_U, BOX_V, BOX_WIDTH, BOX_HEIGHT, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GuiTextures.widgets(), leftPos + INCREASE_X, topPos + BUTTON_Y, INCREASE_U, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, 256, 256);
         }
         DeviceSettings settings = device.getSettings();
         boolean stocking = isStocking(device);

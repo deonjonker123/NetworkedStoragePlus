@@ -194,5 +194,21 @@
   "gui.nsp.device.nbt_mode.ignore.help.importer": "A listed item matches every copy of it, whatever its durability, enchantments, custom name or contents. A listed iron sword also matches damaged and enchanted iron swords. All potions match each other, as do all enchanted books.",
   "gui.nsp.device.nbt_mode.ignore.help.exporter": "A listed item matches every copy of it, whatever its durability, enchantments, custom name or contents. A listed iron sword also matches damaged and enchanted iron swords. All potions match each other, as do all enchanted books. In stock mode, every copy in the target counts towards the amount.",
   "gui.nsp.device.nbt_mode.ignore.help.link": "The network sees every copy of a listed item, whatever its durability, enchantments, custom name or contents. All potions match each other, as do all enchanted books.",
-  "gui.nsp.device.nbt_mode.ignore.help.detector": "Counts every copy of the detected item together, whatever its durability, enchantments, custom name or contents. All potions count as one item, as do all enchanted books."
+  "gui.nsp.device.nbt_mode.ignore.help.detector": "Counts every copy of the detected item together, whatever its durability, enchantments, custom name or contents. All potions count as one item, as do all enchanted books.",
+
+  "gui.nsp.terminal.theme": "Theme",
+  "gui.nsp.terminal.theme.light": "Light mode",
+  "gui.nsp.terminal.theme.light.help": "Uses the standard textures for all Networked Storage Plus screens.",
+  "gui.nsp.terminal.theme.dark": "Dark mode",
+  "gui.nsp.terminal.theme.dark.help": "Uses dark textures for all Networked Storage Plus screens.",
+
+  "gui.nsp.crafting_terminal.grid": "Crafting grid on close",
+  "gui.nsp.crafting_terminal.grid.keep": "Keep",
+  "gui.nsp.crafting_terminal.grid.keep.help": "Items stay on the crafting grid when you close the terminal and are there when you open it again.",
+  "gui.nsp.crafting_terminal.grid.clear": "Clear",
+  "gui.nsp.crafting_terminal.grid.clear.help": "Items on the crafting grid go back to the network when you close the terminal. Anything the network can't hold goes to your inventory.",
+  "gui.nsp.crafting_terminal.next_recipe": "Next recipe",
+  "gui.nsp.crafting_terminal.previous_recipe": "Previous recipe",
+  "gui.nsp.crafting_terminal.recipe": "Recipe %s of %s",
+  "gui.nsp.crafting_terminal.recipe.help": "More than one recipe matches the crafting grid. Click the arrows or scroll over the result slot to choose which one to craft."
 }

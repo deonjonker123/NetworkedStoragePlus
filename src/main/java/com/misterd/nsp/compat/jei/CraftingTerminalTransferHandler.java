@@ -55,7 +55,7 @@ public class CraftingTerminalTransferHandler implements IRecipeTransferHandler<C
                 inputs.add(List.of());
             }
         }
-        ClientPacketDistributor.sendToServer(new CraftingTransferPayload(container.containerId, inputs, maxTransfer));
+        ClientPacketDistributor.sendToServer(new CraftingTransferPayload(container.containerId, recipe.id(), inputs, maxTransfer));
         return null;
     }
 }
